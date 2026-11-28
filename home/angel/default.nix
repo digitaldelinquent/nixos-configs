@@ -1,7 +1,7 @@
 { ... }:
 
 {
-    imports = [ ../../home/home.nix ];
+    imports = [ ../default.nix ];
 
     home.username = "angel";
     home.homeDirectory = "/home/angel";

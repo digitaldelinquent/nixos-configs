@@ -1,5 +1,5 @@
 # Wires up Podman + Quadlet and secretspec. The actual service definitions
-# live as plain Podman Quadlet unit files under ../systemd, not here - that
+# live as plain Podman Quadlet unit files under ./systemd, not here - that
 # directory is a self-contained tree that also works, unmodified, on any
 # other systemd + Podman distro by copying it to /etc/containers/systemd.
 { pkgs, ... }:
@@ -20,13 +20,13 @@
 
   # The whole tree is copied verbatim (symlinked via the nix store) into
   # /etc/containers/systemd, which is where Podman's Quadlet generator reads
-  # from by default - so ../systemd is the same content you'd rsync to
+  # from by default - so ./systemd is the same content you'd rsync to
   # /etc/containers/systemd on a non-NixOS box.
-  environment.etc."containers/systemd".source = ../systemd;
+  environment.etc."containers/systemd".source = ./systemd;
 
   # The manifest is safe to publish (it only declares names/descriptions,
-  # never values) - see ../secretspec.toml and docs/SECRETS.md.
-  environment.etc."secretspec/secretspec.toml".source = ../secretspec.toml;
+  # never values) - see ./secretspec.toml and docs/SECRETS.md.
+  environment.etc."secretspec/secretspec.toml".source = ./secretspec.toml;
 
   # The age store + identity themselves are host-specific and NEVER checked
   # into this repo - provisioned once by hand per docs/SECRETS.md.
@@ -38,7 +38,7 @@
   # out of /etc/containers/systemd - the *-env.service oneshots (plain
   # systemd units that render secrets before their container starts) have to
   # be registered as real units instead. They're still sourced from the same
-  # portable files under ../systemd; NixOS just needs to know about them.
+  # portable files under ./systemd; NixOS just needs to know about them.
   # No `wantedBy` is needed here - each *.container unit's `Requires=` on
   # its *-env.service pulls this in automatically when the container starts.
   systemd.units = builtins.listToAttrs (map
@@ -47,11 +47,11 @@
       value.text = builtins.readFile path;
     })
     [
-      ../systemd/caddy/caddy-env.service
-      ../systemd/gotify/gotify-env.service
-      ../systemd/immich/immich-env.service
-      ../systemd/paperless/paperless-env.service
-      ../systemd/restic/restic-env.service
-      ../systemd/vaultwarden/vaultwarden-env.service
+      ./systemd/caddy/caddy-env.service
+      ./systemd/gotify/gotify-env.service
+      ./systemd/immich/immich-env.service
+      ./systemd/paperless/paperless-env.service
+      ./systemd/restic/restic-env.service
+      ./systemd/vaultwarden/vaultwarden-env.service
     ]);
 }

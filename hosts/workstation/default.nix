@@ -98,7 +98,7 @@
     nixpkgs.config.allowUnfree = true;
 
     # List packages installed in system profile.
-    # User-specific packages live in home.nix instead.
+    # User-specific packages live in home/default.nix instead.
     environment.systemPackages = with pkgs; [
         # Shell and compositor
         zsh # Shell of choice

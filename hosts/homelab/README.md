@@ -19,7 +19,7 @@ root (this directory lives inside my dotfiles monorepo).
 - IT-Tools: Handy developer utilities.
 - Restic: Daily backups of service data to a Backblaze B2 bucket.
 
-Also configured on the host in [`nix/configuration.nix`](nix/configuration.nix):
+Also configured on the host in [`default.nix`](default.nix):
 Tailscale for remote access and the Mullvad VPN client.
 
 Container images are kept up to date by Podman's own auto-update timer
@@ -30,10 +30,10 @@ not auto-updated.
 ## Layout
 
 ```
-../../flake.nix                 # repo root flake; the "homelab" output lives here
-nix/configuration.nix          # host config: networking, users
-nix/quadlets.nix               # Podman, Quadlet tree, secretspec, env services
-nix/hardware-configuration.nix # this machine's hardware (regenerate on new hardware)
+../../flake.nix                # repo root flake; the "homelab" output lives here
+default.nix                    # host config: networking, users
+quadlets.nix                   # Podman, Quadlet tree, secretspec, env services
+hardware-configuration.nix     # this machine's hardware (regenerate on new hardware)
 systemd/                       # the actual service definitions (portable, see below)
 secretspec.toml                # declares secret names only, never values
 docs/                          # setup and recovery guides
@@ -65,7 +65,7 @@ how to restore from the bucket.
 ## Deploying
 
 Deploys are manual. The host's hardware config is in this repo
-(`nix/hardware-configuration.nix`), so the build is pure and needs no
+(`hardware-configuration.nix`), so the build is pure and needs no
 `--impure`. From a checkout of the repo root, either deploy over SSH:
 
 ```sh
@@ -87,6 +87,6 @@ fail to start until you do.
   container stays down.
 - **Changing network config over SSH can cut you off.** Prefer
   `nixos-rebuild boot` plus a reboot, or keep console access handy.
-- **New hardware:** regenerate `nix/hardware-configuration.nix` with
+- **New hardware:** regenerate `hardware-configuration.nix` with
   `nixos-generate-config --show-hardware-config` on the new machine and
   commit it.

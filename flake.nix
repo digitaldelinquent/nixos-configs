@@ -21,11 +21,11 @@
             darkarmy = lib.nixosSystem {
                 inherit system;
                 modules = [
-                    hosts/workstation/configuration.nix
+                    hosts/workstation/default.nix
                     home-manager.nixosModules.home-manager {
                         home-manager.useGlobalPkgs = true;
                         home-manager.useUserPackages = true;
-                        home-manager.users.angel = import ./hosts/workstation/home.nix;
+                        home-manager.users.angel = import ./home/angel;
                     }
                     {
                         environment.systemPackages = [
@@ -38,11 +38,11 @@
             homelab = nixpkgs.lib.nixosSystem {
                 inherit system;
                 modules = [
-                    hosts/homelab/nix/configuration.nix
+                    hosts/homelab/default.nix
                     home-manager.nixosModules.home-manager {
                         home-manager.useGlobalPkgs = true;
                         home-manager.useUserPackages = true;
-                        home-manager.users.admin = import ./hosts/homelab/home.nix;
+                        home-manager.users.admin = import ./home/admin;
                     }
                 ];
             };

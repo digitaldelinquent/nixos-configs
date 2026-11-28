@@ -1,7 +1,7 @@
 # Shared Home Manager module, imported by every host (workstation and
 # homelab). Both machines run the same shell, CLI and desktop environment;
 # per-host bits (username, stateVersion, battery handling) live in
-# hosts/<host>/home.nix.
+# home/<user>/default.nix.
 { config, pkgs, ... }:
 
 {

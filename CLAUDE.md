@@ -8,9 +8,11 @@ Personal monorepo: a NixOS workstation config, shared dotfiles (NixOS + macOS), 
 
 ```
 flake.nix              # two outputs: nixosConfigurations.darkarmy (workstation) and .homelab
-hosts/workstation/     # darkarmy: configuration.nix, hardware-configuration.nix, home.nix
-hosts/homelab/         # separate host, see below (home.nix = Home Manager user for admin)
-home/home.nix          # shared Home Manager module used by both hosts (shell, CLI, niri/GUI, dotfiles)
+hosts/workstation/     # darkarmy: default.nix, hardware-configuration.nix
+hosts/homelab/         # separate host, see below (default.nix = host config)
+home/default.nix       # shared Home Manager module used by both hosts (shell, CLI, niri/GUI, dotfiles)
+home/angel/            # Home Manager user config for angel on the workstation (imports ../default.nix)
+home/admin/            # Home Manager user config for admin on the homelab (imports ../default.nix)
 dots/                  # dotfiles shared by NixOS (via Home Manager) and macOS (via GNU stow)
   .config/{nvim,zsh,tmux,zellij,ghostty,niri,dunst,swaylock,starship.toml}
   .local/bin/*.sh      # helper scripts bound from niri (volume, brightness, media, launcher, sysinfo, notifications, low_battery)
@@ -21,21 +23,21 @@ Brewfile               # macOS/Homebrew CLI tooling
 ## Workstation (`darkarmy`)
 
 - Niri (Wayland) + Ghostty (from the `ghostty` flake input, added in the flake module) + Zellij/tmux + Neovim (lazy.nvim, `dots/.config/nvim/lua/{config,plugins}`) + zsh (vi mode, XDG-style paths) + starship.
-- Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/home.nix`; `hosts/<host>/home.nix` imports it and adds only per-host bits (username, `home.stateVersion`, and the workstation-only `low_battery` timer, since the homelab has no battery).
+- Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/default.nix`; each user imports it (`home/angel/default.nix` for `angel`, `home/admin/default.nix` for `admin`) and adds only per-user bits (username, `home.stateVersion`, and the workstation-only `low_battery` timer, since the homelab has no battery).
 - Home Manager releases track nixpkgs; both hosts use the single `home-manager` input and the single `nixpkgs` (nixos-unstable) input.
-- **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/home.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
+- **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/default.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
 - On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots`; `dots/.stow-local-ignore` excludes `.zprofile`. Keep configs portable between the two where feasible.
 - Rebuild: `sudo nixos-rebuild switch --flake ~/.dotfiles#darkarmy` (README still mentions `--impure` for `/etc/nixos/hardware-configuration.nix`, but `hosts/workstation/hardware-configuration.nix` is now imported from the repo).
-- Nix files use 4-space indentation in `flake.nix` and `hosts/workstation/`; `hosts/homelab/nix/quadlets.nix` uses 2 spaces. Match the file you're editing.
+- Nix files use 4-space indentation in `flake.nix` and `hosts/workstation/`; `hosts/homelab/quadlets.nix` uses 2 spaces. Match the file you're editing.
 
 ## Homelab (`hosts/homelab/`)
 
 Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` as the workstation. Keep `system.stateVersion` / `home.stateVersion` at `25.11`: those record the install release and must not be bumped with the channel.
 
-- Services (Caddy, Pi-hole, Vaultwarden, Immich, Paperless-ngx, Gotify, Uptime Kuma, IT-Tools, Restic→Backblaze B2) are plain **Quadlet** files under `hosts/homelab/systemd/<service>/` (`.container`, `.network`, `.volume`, `.build`). Keep them free of NixOS-specific content: the tree is meant to be copyable to `/etc/containers/systemd` on any systemd+Podman distro. `hosts/homelab/nix/quadlets.nix` just links the tree there.
-- **Each `*-env.service` must also be listed explicitly in the `systemd.units` list in `hosts/homelab/nix/quadlets.nix`** (Quadlet ignores plain `.service` files). When adding a new service that needs secrets, create `<svc>-env.service`, add it to that list, and have the `.container` use `Requires=`/`After=` on it plus `EnvironmentFile=/run/secretspec/<svc>.env`.
+- Services (Caddy, Pi-hole, Vaultwarden, Immich, Paperless-ngx, Gotify, Uptime Kuma, IT-Tools, Restic→Backblaze B2) are plain **Quadlet** files under `hosts/homelab/systemd/<service>/` (`.container`, `.network`, `.volume`, `.build`). Keep them free of NixOS-specific content: the tree is meant to be copyable to `/etc/containers/systemd` on any systemd+Podman distro. `hosts/homelab/quadlets.nix` just links the tree there.
+- **Each `*-env.service` must also be listed explicitly in the `systemd.units` list in `hosts/homelab/quadlets.nix`** (Quadlet ignores plain `.service` files). When adding a new service that needs secrets, create `<svc>-env.service`, add it to that list, and have the `.container` use `Requires=`/`After=` on it plus `EnvironmentFile=/run/secretspec/<svc>.env`.
 - Secrets: names/descriptions only in `hosts/homelab/secretspec.toml`; values live in an age store on the host (`/var/lib/secretspec/store.age` + `identity.txt`), never in the repo. `systemd/scripts/secretspec-render-env OUT_FILE [TARGET=SECRET | SECRET]...` renders them to tmpfs at boot. Never commit values or `.env` files (`.env` is gitignored). New secret → add to `secretspec.toml`, to the host store *before* deploying, and to the relevant `*-env.service` ExecStart.
-- Networking: static IP `192.168.1.241/24` via NetworkManager profile; all containers share the `proxy` Podman network (`systemd/proxy.network`); Caddy terminates TLS with a wildcard cert via Cloudflare DNS (custom `caddy.build`). Firewall ports are in `hosts/homelab/nix/configuration.nix`.
+- Networking: static IP `192.168.1.241/24` via NetworkManager profile; all containers share the `proxy` Podman network (`systemd/proxy.network`); Caddy terminates TLS with a wildcard cert via Cloudflare DNS (custom `caddy.build`). Firewall ports are in `hosts/homelab/default.nix`.
 - Auto-update: containers with `AutoUpdate=registry` are updated by `podman-auto-update.timer`. Caddy (local build) and digest-pinned Immich Postgres/Redis are intentionally excluded.
 - Deploy is manual: `nixos-rebuild switch --flake .#homelab --target-host admin@<homelab> --sudo --ask-sudo-password` (or run locally on the host). Changed Quadlet units are **not** restarted automatically; `sudo systemctl restart <name>.service` afterwards. Be careful with network config changes over SSH.
 - Backup/restore specifics are in `hosts/homelab/docs/RESTORE.md`; secrets workflow in `hosts/homelab/docs/SECRETS.md`. If you add a service with persistent data, update the restic mounts and the RESTORE.md table.
