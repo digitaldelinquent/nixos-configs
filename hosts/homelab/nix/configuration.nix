@@ -114,6 +114,10 @@
     # Needed so zsh is a valid login shell (the dotfiles themselves come from Home Manager)
     programs.zsh.enable = true;
 
+    # Home Manager's dconf.settings (dark mode, from the shared home.nix) needs
+    # the dconf D-Bus service, or its activation fails on a headless box.
+    programs.dconf.enable = true;
+
     # Allow unfree packages
     nixpkgs.config.allowUnfree = true;
 

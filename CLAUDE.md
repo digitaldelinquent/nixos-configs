@@ -46,3 +46,7 @@ Single NixOS host (`homelab` flake output) pinned to **nixos-25.11** via the sep
 - Validate Nix changes with `nix flake check` / `nixos-rebuild build --flake .#<host>` (build, not switch) before suggesting a switch. Don't run `switch`, deploy to the homelab, or `nix flake update` unless asked.
 - Commits: one-line, lowercase, imperative messages that are still descriptive enough to understand the change (e.g. `add homelab config and hardware configs to flake`); git identity uses the GitHub noreply address. Commits made by Claude must end with a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer so it's clear which commits were Claude's versus the user's own.
 - Gitignored/local-only: `lazy-lock.json`, zsh history/compdump, tmux plugins, `.env`.
+
+## Known issues
+
+- On the homelab (nixos-25.11, devenv 1.11.1) the `devenv hook zsh` line in `dots/.config/zsh/.zshrc` prints `unrecognized subcommand 'hook'` at shell start; the hook needs devenv 2.x (the workstation has 2.4.0). Harmless. Fix by guarding the call or taking devenv from `pkgs-unstable` on the homelab.
