@@ -1,0 +1,22 @@
+[Unit]
+Description=caddy reverse proxy
+After=caddy-env.service
+Requires=caddy-env.service
+
+[Container]
+ContainerName=caddy
+Image=caddy.build
+Network=proxy.network
+EnvironmentFile=/run/secretspec/caddy.env
+Volume=/var/caddy/data:/data
+Volume=/var/caddy/config:/config
+Volume=/etc/containers/systemd/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

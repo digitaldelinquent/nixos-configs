@@ -1,0 +1,157 @@
+workspace "browser"
+workspace "terminal"
+
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            variant "altgr-intl"
+            options "ctrl:nocaps"
+        }
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+binds {
+    Mod+Return { spawn "ghostty"; }
+    // Mod+Space { spawn "rofi" "-show" "drun"; }
+    Mod+Space { spawn "ghostty" "--class=launcher.sh" "-e" "launcher.sh"; }
+
+    Mod+q { close-window; }
+    Mod+f { fullscreen-window; }
+    Mod+o { toggle-overview; }
+
+    Mod+Up { focus-window-or-workspace-up; }
+    Mod+Down { focus-window-or-workspace-down; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+
+    Mod+Alt+Up { move-window-to-workspace-up; }
+    Mod+Alt+Down { move-window-to-workspace-down; }
+    Mod+Alt+Left { move-column-left; }
+    Mod+Alt+Right { move-column-right; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "volume.sh" "raise"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "volume.sh" "lower"; }
+    XF86AudioMute allow-when-locked=true { spawn "volume.sh" "mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "volume.sh" "mic-mute"; }
+
+    XF86AudioPlay allow-when-locked=true { spawn "media.sh" "play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn "media.sh" "stop"; }
+    XF86AudioPrev allow-when-locked=true { spawn "media.sh" "prev"; }
+    XF86AudioNext allow-when-locked=true { spawn "media.sh" "next"; }
+
+    XF86MonBrightnessUp { spawn "brightness.sh" "up"; }
+    XF86MonBrightnessDown { spawn "brightness.sh" "down"; }
+
+    Print { screenshot-screen show-pointer=false; }
+    Ctrl+Print { screenshot show-pointer=false; }
+
+    Mod+i { spawn "sysinfo.sh"; }
+    Mod+l { spawn-sh "swaylock -i $HOME/.dotfiles/wallpapers/the_major.png; systemctl suspend"; }
+    Ctrl+l { quit; }
+}
+
+switch-events {
+    lid-close { spawn "swaylock" "-i" "$HOME/.dotfiles/wallpapers/the_major.png"; }
+}
+
+layout {
+    gaps 0
+
+    focus-ring {
+        off
+    }
+
+    border {
+        off
+    }
+}
+
+recent-windows {
+    debounce-ms 750
+
+    open-delay-ms 150
+
+    highlight {
+        active-color "#999999ff"
+        urgent-color "#ff9999ff"
+        padding 30
+        corner-radius 0
+    }
+
+    previews {
+        max-height 480
+        max-scale 0.5
+    }
+
+    binds {
+        Alt+Tab { next-window; }
+        Alt+Shift+Tab { previous-window; }
+    }
+}
+
+window-rule {
+    match app-id="^launcher"
+    open-floating true
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.5; }
+    
+    focus-ring {
+        on
+        width 3
+        active-color "#b18ef9"
+    }
+
+    border {
+        off
+    }
+}
+
+
+window-rule {
+    open-maximized true
+    draw-border-with-background false
+}
+
+window-rule {
+    // match at-startup=true app-id=r#"^helium$"#
+    // match at-startup=true app-id=r#"^firefox$"#
+    match at-startup=true app-id=r#"^brave-browser$"#
+    open-on-workspace "browser"
+}
+
+window-rule {
+    match at-startup=true app-id=r#"^com\.mitchellh\.ghostty$"#
+    open-on-workspace "terminal"
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+spawn-sh-at-startup "swaybg -m fill -i $HOME/.dotfiles/wallpapers/the_major.png"
+spawn-at-startup "notifications.sh"
+spawn-at-startup "ghostty"
+// spawn-at-startup "helium_browser.AppImage"
+spawn-at-startup "firefox"

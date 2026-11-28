@@ -1,0 +1,8 @@
+dots/.config/tmux/plugins
+dots/.config/zsh/plugins/
+dots/.config/zsh/.zcompdump
+dots/.config/zsh/.zsh_sessions/
+dots/.config/zsh/.zsh_history
+lazy-lock.json
+.env
+/dots/.config/.DS_Store

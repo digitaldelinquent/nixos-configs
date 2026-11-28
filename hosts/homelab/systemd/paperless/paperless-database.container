@@ -1,0 +1,18 @@
+[Unit]
+Description=paperless postgres database
+After=paperless-env.service
+Requires=paperless-env.service
+
+[Container]
+ContainerName=paperless-database
+Image=docker.io/library/postgres:18
+Network=proxy.network
+AutoUpdate=registry
+EnvironmentFile=/run/secretspec/paperless-database.env
+Volume=/var/paperless/pgdata:/var/lib/postgresql
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

@@ -1,0 +1,18 @@
+[Unit]
+Description=gotify postgres database
+After=gotify-env.service
+Requires=gotify-env.service
+
+[Container]
+ContainerName=gotify-database
+Image=docker.io/library/postgres:18
+Network=proxy.network
+AutoUpdate=registry
+EnvironmentFile=/run/secretspec/gotify-database.env
+Volume=/var/gotify/pgdata:/var/lib/postgresql
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

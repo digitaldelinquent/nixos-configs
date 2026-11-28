@@ -1,0 +1,30 @@
+[Unit]
+Description=restic backups
+After=restic-env.service
+Requires=restic-env.service
+
+[Container]
+ContainerName=restic
+Image=docker.io/mazzolino/restic:latest
+Network=proxy.network
+AutoUpdate=registry
+EnvironmentFile=/run/secretspec/restic.env
+Environment=RUN_ON_STARTUP=true
+Environment=RESTIC_COMPRESSION=auto
+Environment=RESTIC_BACKUP_SOURCES=/backup
+Environment="RESTIC_BACKUP_ARGS=--tag docker-volumes --verbose"
+Environment="BACKUP_CRON=0 30 3 * * *"
+Environment=TZ=America/Los_Angeles
+Volume=/var/vaultwarden:/backup/vaultw
+Volume=/var/paperless:/backup/paperless
+Volume=/var/immich:/backup/immich
+Volume=/var/pihole:/backup/pihole
+Volume=/var/pihole-dnsmasq:/backup/pihole-dnsmasq
+Volume=/var/uptime-kuma:/backup/uptime-kuma
+Volume=/var/gotify:/backup/gotify
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

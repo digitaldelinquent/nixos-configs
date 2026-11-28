@@ -1,0 +1,15 @@
+[Unit]
+Description=immich machine learning
+
+[Container]
+ContainerName=immich-machine-learning
+Image=ghcr.io/immich-app/immich-machine-learning:release
+Network=proxy.network
+AutoUpdate=registry
+Volume=immich-model-cache.volume:/cache
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

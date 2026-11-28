@@ -1,0 +1,19 @@
+[Unit]
+Description=gotify notification server
+After=gotify-env.service gotify-database.service
+Requires=gotify-env.service gotify-database.service
+
+[Container]
+ContainerName=gotify
+Image=docker.io/gotify/server:latest
+Network=proxy.network
+AutoUpdate=registry
+EnvironmentFile=/run/secretspec/gotify.env
+Environment=GOTIFY_DATABASE_DIALECT=postgres
+Volume=/var/gotify/data:/app/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

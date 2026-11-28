@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Composes GOTIFY_DATABASE_CONNECTION, which gotify expects as a single DSN
+# string rather than discrete host/user/pass env vars - appended to the same
+# file gotify-env.service already rendered GOTIFY_DEFAULTUSER_* into.
+set -euo pipefail
+
+reason="compose gotify database connection string"
+user="$(secretspec get GOTIFY_DB_USERNAME --reason "$reason")"
+db="$(secretspec get GOTIFY_DB_DATABASE_NAME --reason "$reason")"
+pass="$(secretspec get GOTIFY_DB_PASSWORD --reason "$reason")"
+
+printf 'GOTIFY_DATABASE_CONNECTION=host=gotify-database port=5432 user=%s dbname=%s password=%s\n' \
+    "$user" "$db" "$pass" >> /run/secretspec/gotify.env

@@ -1,0 +1,4 @@
+[Build]
+# Reproduces `docker build` of ./Containerfile (xcaddy + cloudflare-dns plugin)
+ImageTag=localhost/caddy-cloudflare:latest
+SetWorkingDirectory=unit

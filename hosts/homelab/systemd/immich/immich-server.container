@@ -1,0 +1,21 @@
+[Unit]
+Description=immich server
+After=immich-env.service immich-redis.service immich-database.service
+Requires=immich-env.service immich-redis.service immich-database.service
+
+[Container]
+ContainerName=immich-server
+Image=ghcr.io/immich-app/immich-server:release
+Network=proxy.network
+AutoUpdate=registry
+EnvironmentFile=/run/secretspec/immich-server.env
+Environment=DB_HOSTNAME=immich-database
+Environment=REDIS_HOSTNAME=immich-redis
+Volume=/var/immich/library:/usr/src/app/upload
+Volume=/etc/localtime:/etc/localtime:ro
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

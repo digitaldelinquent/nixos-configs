@@ -1,0 +1,11 @@
+# Look and feel
+theme = Catppuccin Macchiato
+background-opacity = 0.9
+background-blur = true
+font-family = JetBrains Mono
+font-feature = -liga
+font-size = 12
+window-padding-x = 0
+window-padding-y = 0
+window-decoration=server
+gtk-titlebar=false

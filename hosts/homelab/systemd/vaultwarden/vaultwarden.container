@@ -1,0 +1,18 @@
+[Unit]
+Description=vaultwarden
+After=vaultwarden-env.service
+Requires=vaultwarden-env.service
+
+[Container]
+ContainerName=vaultwarden
+Image=docker.io/vaultwarden/server:latest
+Network=proxy.network
+AutoUpdate=registry
+EnvironmentFile=/run/secretspec/vaultwarden.env
+Volume=/var/vaultwarden:/data
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

@@ -1,0 +1,125 @@
+# Restoring from backup (restic -> Backblaze B2)
+
+The `restic` container backs up service data to an S3-compatible Backblaze B2
+bucket every day at 03:30 (and once on startup). Repository, bucket keys and
+password come from secretspec (`RESTIC_REPOSITORY`, `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY`, `RESTIC_PASSWORD`).
+
+## What is and isn't backed up
+
+Backed up (snapshot paths are the container-side paths under `/backup`):
+
+| Snapshot path | Host path |
+|---|---|
+| `/backup/vaultw` | `/var/vaultwarden` |
+| `/backup/paperless` | `/var/paperless` |
+| `/backup/immich` | `/var/immich` |
+| `/backup/pihole` | `/var/pihole` |
+| `/backup/pihole-dnsmasq` | `/var/pihole-dnsmasq` |
+| `/backup/uptime-kuma` | `/var/uptime-kuma` |
+| `/backup/gotify` | `/var/gotify` |
+
+**Not** backed up:
+
+- `/var/caddy` - certificates and the ACME account are re-issued automatically.
+- The two Podman cache volumes (Immich model cache, Paperless redis).
+- `/var/lib/secretspec/` (`store.age` and `identity.txt`) - see below.
+- `/var/lib/tailscale` - re-authenticate the node instead.
+- `/etc/nixos/hardware-configuration.nix` - regenerate with
+  `nixos-generate-config`.
+- There is no retention policy, so snapshots accumulate in the bucket.
+
+## Before you need it
+
+Restoring needs the restic password and the B2 keys, and those live in the
+secretspec store. That means **`store.age` and `identity.txt` must be kept
+somewhere that does not depend on this machine** (an off-box password manager,
+not the Vaultwarden running here). If both are lost and the B2 credentials
+and restic password are not recorded elsewhere, the bucket cannot be read.
+
+## Disaster recovery
+
+1. Install NixOS on the replacement machine and deploy this repo (see the
+   README). The first rebuild will start containers whose secrets don't exist
+   yet; those failures are expected.
+2. Restore the secretspec files:
+   ```sh
+   sudo install -d -m 0700 /var/lib/secretspec
+   # copy identity.txt and store.age back, then:
+   sudo chmod 0600 /var/lib/secretspec/identity.txt /var/lib/secretspec/store.age
+   ```
+3. Stop the services so nothing writes while you restore:
+   ```sh
+   sudo systemctl stop caddy gotify gotify-database immich-server \
+     immich-machine-learning immich-redis immich-database paperless-webserver \
+     paperless-database paperless-redis pihole restic uptime-kuma vaultwarden it-tools
+   ```
+4. Load the restic credentials into a root shell. With the store restored you
+   can read them from secretspec:
+   ```sh
+   sudo -i
+   nix shell nixpkgs#restic github:NixOS/nixpkgs/nixos-unstable#secretspec
+   export SECRETSPEC_FILE=/etc/secretspec/secretspec.toml
+   export SECRETSPEC_PROVIDER='age:///var/lib/secretspec/store.age?identity=/var/lib/secretspec/identity.txt'
+   for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY RESTIC_REPOSITORY RESTIC_PASSWORD; do
+     export "$v=$(secretspec get $v --reason 'restic restore')"
+   done
+   ```
+   If the store is gone, export those four variables by hand from wherever you
+   recorded them.
+5. Look at what's available and pick a snapshot:
+   ```sh
+   restic snapshots
+   ```
+6. Restore into a scratch directory. **Run as root** so file ownership is
+   preserved (the Postgres directories need their original UIDs):
+   ```sh
+   restic restore <snapshot-id|latest> --target /restore
+   ```
+7. Move each directory into place:
+   ```sh
+   rsync -a /restore/backup/vaultw/          /var/vaultwarden/
+   rsync -a /restore/backup/paperless/       /var/paperless/
+   rsync -a /restore/backup/immich/          /var/immich/
+   rsync -a /restore/backup/pihole/          /var/pihole/
+   rsync -a /restore/backup/pihole-dnsmasq/  /var/pihole-dnsmasq/
+   rsync -a /restore/backup/uptime-kuma/     /var/uptime-kuma/
+   rsync -a /restore/backup/gotify/          /var/gotify/
+   ```
+   Restore a single service by running only its `rsync` line (or add
+   `--include` to the restic command).
+8. Start the services again and check each one:
+   ```sh
+   sudo systemctl start caddy gotify immich-server paperless-webserver \
+     pihole restic uptime-kuma vaultwarden it-tools
+   sudo podman ps
+   ```
+   Watch the database containers' logs (`sudo podman logs <name>`) on the
+   first start.
+
+## Caveats
+
+- **Databases are copied while running.** The Postgres directories (Immich,
+  Paperless, Gotify) are file-level copies of a live database, so a snapshot is
+  crash-consistent rather than clean. Postgres normally recovers from that by
+  replaying its log on startup, but it is the weakest part of this setup.
+  Paperless can export its data (`document_exporter`, writing into
+  `/var/paperless/export`) and Immich can write database dumps; use those as a
+  second line of defence if the data matters.
+- **Gotify tokens.** Senders such as Uptime Kuma hold Gotify app tokens. Gotify
+  and Uptime Kuma are both backed up so the tokens stay consistent; restoring
+  only one of them breaks alerts without an obvious error.
+- **Tailscale.** A new machine gets a new node identity and IP. The pihole unit
+  binds specific addresses, so update the IPs in
+  `systemd/pihole/pihole.container` if they change.
+
+## Testing a restore
+
+Restore into a scratch directory (steps 4-6 only) and look at the files, then:
+
+```sh
+restic check
+rm -rf /restore
+```
+
+Do this occasionally; a backup that has never been restored is untested.

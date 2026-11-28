@@ -1,0 +1,42 @@
+*.digitaldelinquency.xyz {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+
+    @pihole host pihole.digitaldelinquency.xyz
+    handle @pihole {
+        # pihole 403s on "/", so send bare visits to the dashboard
+        redir / /admin/
+        reverse_proxy pihole:80
+    }
+
+    @uptime-kuma host uptime-kuma.digitaldelinquency.xyz
+    handle @uptime-kuma {
+        reverse_proxy uptime-kuma:3001
+    }
+
+    @gotify host gotify.digitaldelinquency.xyz
+    handle @gotify {
+        reverse_proxy gotify:80
+    }
+
+    @vaultw host vaultw.digitaldelinquency.xyz
+    handle @vaultw {
+        reverse_proxy vaultwarden:80
+    }
+
+    @immich host immich.digitaldelinquency.xyz
+    handle @immich {
+        reverse_proxy immich-server:2283
+    }
+
+    @paperless host paperless.digitaldelinquency.xyz
+    handle @paperless {
+        reverse_proxy paperless-webserver:8000
+    }
+
+    @it-tools host it-tools.digitaldelinquency.xyz
+    handle @it-tools {
+        reverse_proxy it-tools:80
+    }
+}
