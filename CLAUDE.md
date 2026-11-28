@@ -22,7 +22,7 @@ Brewfile               # macOS/Homebrew CLI tooling
 
 - Niri (Wayland) + Ghostty (from the `ghostty` flake input, added in the flake module) + Zellij/tmux + Neovim (lazy.nvim, `dots/.config/nvim/lua/{config,plugins}`) + zsh (vi mode, XDG-style paths) + starship.
 - Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/home.nix`; `hosts/<host>/home.nix` imports it and adds only per-host bits (username, `home.stateVersion`, and the workstation-only `low_battery` timer, since the homelab has no battery).
-- Home Manager releases track nixpkgs: the workstation uses the `home-manager` input (unstable), the homelab uses `home-manager-homelab` (`release-25.11`). Bump them together with their nixpkgs.
+- Home Manager releases track nixpkgs; both hosts use the single `home-manager` input and the single `nixpkgs` (nixos-unstable) input.
 - **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/home.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
 - On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots`; `dots/.stow-local-ignore` excludes `.zprofile`. Keep configs portable between the two where feasible.
 - Rebuild: `sudo nixos-rebuild switch --flake ~/.dotfiles#darkarmy` (README still mentions `--impure` for `/etc/nixos/hardware-configuration.nix`, but `hosts/workstation/hardware-configuration.nix` is now imported from the repo).
@@ -30,7 +30,7 @@ Brewfile               # macOS/Homebrew CLI tooling
 
 ## Homelab (`hosts/homelab/`)
 
-Single NixOS host (`homelab` flake output) pinned to **nixos-25.11** via the separate `nixpkgs-homelab` input, independent of the workstation's nixos-unstable. `pkgs-unstable` is passed via `specialArgs` solely to get a `secretspec` new enough for the `age://` provider.
+Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` as the workstation. Keep `system.stateVersion` / `home.stateVersion` at `25.11`: those record the install release and must not be bumped with the channel.
 
 - Services (Caddy, Pi-hole, Vaultwarden, Immich, Paperless-ngx, Gotify, Uptime Kuma, IT-Tools, Restic→Backblaze B2) are plain **Quadlet** files under `hosts/homelab/systemd/<service>/` (`.container`, `.network`, `.volume`, `.build`). Keep them free of NixOS-specific content: the tree is meant to be copyable to `/etc/containers/systemd` on any systemd+Podman distro. `hosts/homelab/nix/quadlets.nix` just links the tree there.
 - **Each `*-env.service` must also be listed explicitly in the `systemd.units` list in `hosts/homelab/nix/quadlets.nix`** (Quadlet ignores plain `.service` files). When adding a new service that needs secrets, create `<svc>-env.service`, add it to that list, and have the `.container` use `Requires=`/`After=` on it plus `EnvironmentFile=/run/secretspec/<svc>.env`.
@@ -46,7 +46,3 @@ Single NixOS host (`homelab` flake output) pinned to **nixos-25.11** via the sep
 - Validate Nix changes with `nix flake check` / `nixos-rebuild build --flake .#<host>` (build, not switch) before suggesting a switch. Don't run `switch`, deploy to the homelab, or `nix flake update` unless asked.
 - Commits: one-line, lowercase, imperative messages that are still descriptive enough to understand the change (e.g. `add homelab config and hardware configs to flake`); git identity uses the GitHub noreply address. Commits made by Claude must end with a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer so it's clear which commits were Claude's versus the user's own.
 - Gitignored/local-only: `lazy-lock.json`, zsh history/compdump, tmux plugins, `.env`.
-
-## Known issues
-
-- On the homelab (nixos-25.11, devenv 1.11.1) the `devenv hook zsh` line in `dots/.config/zsh/.zshrc` prints `unrecognized subcommand 'hook'` at shell start; the hook needs devenv 2.x (the workstation has 2.4.0). Harmless. Fix by guarding the call or taking devenv from `pkgs-unstable` on the homelab.

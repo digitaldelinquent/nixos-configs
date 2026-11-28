@@ -58,7 +58,7 @@ and restic password are not recorded elsewhere, the bucket cannot be read.
    can read them from secretspec:
    ```sh
    sudo -i
-   nix shell nixpkgs#restic github:NixOS/nixpkgs/nixos-unstable#secretspec
+   nix shell nixpkgs#restic nixpkgs#secretspec
    export SECRETSPEC_FILE=/etc/secretspec/secretspec.toml
    export SECRETSPEC_PROVIDER='age:///var/lib/secretspec/store.age?identity=/var/lib/secretspec/identity.txt'
    for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY RESTIC_REPOSITORY RESTIC_PASSWORD; do

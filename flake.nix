@@ -2,25 +2,17 @@
     description = "NixOS Workstation and Homelab Config";
     inputs = {
         nixpkgs.url = "nixpkgs/nixos-unstable";
-        # The homelab runs a stable release, independent of the workstation.
-        # Locked to the revision the homelab runs today (see flake.lock).
-        nixpkgs-homelab.url = "nixpkgs/nixos-25.11";
 
-        # Home Manager releases track nixpkgs releases, so each host gets the
-        # matching one.
+        # Home Manager releases track nixpkgs releases; both hosts are on unstable.
         home-manager = {
             url = "github:nix-community/home-manager";
             inputs.nixpkgs.follows = "nixpkgs";
-        };
-        home-manager-homelab = {
-            url = "github:nix-community/home-manager/release-25.11";
-            inputs.nixpkgs.follows = "nixpkgs-homelab";
         };
         ghostty = {
             url = "github:ghostty-org/ghostty";
         };
     };
-    outputs = { self, nixpkgs, nixpkgs-homelab, home-manager, home-manager-homelab, ghostty, ... }@inputs:
+    outputs = { self, nixpkgs, home-manager, ghostty, ... }@inputs:
     let
         system = "x86_64-linux";
         lib = nixpkgs.lib;
@@ -43,16 +35,11 @@
                 ];
             };
 
-            homelab = nixpkgs-homelab.lib.nixosSystem {
+            homelab = nixpkgs.lib.nixosSystem {
                 inherit system;
-                specialArgs = {
-                    # secretspec in the 25.11 package set is too old to have the
-                    # age:// provider, so take it from the newer nixpkgs.
-                    pkgs-unstable = nixpkgs.legacyPackages.${system};
-                };
                 modules = [
                     hosts/homelab/nix/configuration.nix
-                    home-manager-homelab.nixosModules.home-manager {
+                    home-manager.nixosModules.home-manager {
                         home-manager.useGlobalPkgs = true;
                         home-manager.useUserPackages = true;
                         home-manager.users.admin = import ./hosts/homelab/home.nix;

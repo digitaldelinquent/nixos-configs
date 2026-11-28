@@ -2,7 +2,7 @@
 # live as plain Podman Quadlet unit files under ../systemd, not here - that
 # directory is a self-contained tree that also works, unmodified, on any
 # other systemd + Podman distro by copying it to /etc/containers/systemd.
-{ pkgs, pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
   virtualisation.podman.enable = true;
@@ -14,8 +14,7 @@
   virtualisation.docker.enable = false;
 
   environment.systemPackages = [
-    # nixos-25.11 ships secretspec 0.3.3, which has no age:// provider.
-    pkgs-unstable.secretspec
+    pkgs.secretspec
     pkgs.age # age-keygen / manual re-encryption of the secretspec store
   ];
 
