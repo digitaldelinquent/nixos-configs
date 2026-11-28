@@ -94,6 +94,7 @@
             isNormalUser = true;
             description = "admin";
             extraGroups = [ "networkmanager" "wheel" ];
+            shell = pkgs.zsh; # picks up the shared Home Manager zsh config
         };
 
         git = {
@@ -109,6 +110,9 @@
     };
 
     users.groups.git.gid = 1000;
+
+    # Needed so zsh is a valid login shell (the dotfiles themselves come from Home Manager)
+    programs.zsh.enable = true;
 
     # Allow unfree packages
     nixpkgs.config.allowUnfree = true;

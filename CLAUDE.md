@@ -8,11 +8,12 @@ Personal monorepo: a NixOS workstation config, shared dotfiles (NixOS + macOS), 
 
 ```
 flake.nix              # two outputs: nixosConfigurations.darkarmy (workstation) and .homelab
-hosts/workstation/     # darkarmy: configuration.nix, hardware-configuration.nix, home.nix (Home Manager)
+hosts/workstation/     # darkarmy: configuration.nix, hardware-configuration.nix, home.nix
+hosts/homelab/         # separate host, see below (home.nix = Home Manager user for admin)
+home/home.nix          # shared Home Manager module used by both hosts (shell, CLI, niri/GUI, dotfiles)
 dots/                  # dotfiles shared by NixOS (via Home Manager) and macOS (via GNU stow)
   .config/{nvim,zsh,tmux,zellij,ghostty,niri,dunst,swaylock,starship.toml}
   .local/bin/*.sh      # helper scripts bound from niri (volume, brightness, media, launcher, sysinfo, notifications, low_battery)
-hosts/homelab/         # separate host, see below
 wallpapers/            # referenced by absolute path ($HOME/.dotfiles/wallpapers/...) from niri/swaylock
 Brewfile               # macOS/Homebrew CLI tooling
 ```
@@ -20,8 +21,9 @@ Brewfile               # macOS/Homebrew CLI tooling
 ## Workstation (`darkarmy`)
 
 - Niri (Wayland) + Ghostty (from the `ghostty` flake input, added in the flake module) + Zellij/tmux + Neovim (lazy.nvim, `dots/.config/nvim/lua/{config,plugins}`) + zsh (vi mode, XDG-style paths) + starship.
-- Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`), user `angel`, defined in `hosts/workstation/home.nix`.
-- **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `hosts/workstation/home.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
+- Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/home.nix`; `hosts/<host>/home.nix` imports it and adds only per-host bits (username, `home.stateVersion`, and the workstation-only `low_battery` timer, since the homelab has no battery).
+- Home Manager releases track nixpkgs: the workstation uses the `home-manager` input (unstable), the homelab uses `home-manager-homelab` (`release-25.11`). Bump them together with their nixpkgs.
+- **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/home.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
 - On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots`; `dots/.stow-local-ignore` excludes `.zprofile`. Keep configs portable between the two where feasible.
 - Rebuild: `sudo nixos-rebuild switch --flake ~/.dotfiles#darkarmy` (README still mentions `--impure` for `/etc/nixos/hardware-configuration.nix`, but `hosts/workstation/hardware-configuration.nix` is now imported from the repo).
 - Nix files use 4-space indentation in `flake.nix` and `hosts/workstation/`; `hosts/homelab/nix/quadlets.nix` uses 2 spaces. Match the file you're editing.
@@ -38,10 +40,6 @@ Single NixOS host (`homelab` flake output) pinned to **nixos-25.11** via the sep
 - Deploy is manual: `nixos-rebuild switch --flake .#homelab --target-host admin@<homelab> --sudo --ask-sudo-password` (or run locally on the host). Changed Quadlet units are **not** restarted automatically; `sudo systemctl restart <name>.service` afterwards. Be careful with network config changes over SSH.
 - Backup/restore specifics are in `hosts/homelab/docs/RESTORE.md`; secrets workflow in `hosts/homelab/docs/SECRETS.md`. If you add a service with persistent data, update the restic mounts and the RESTORE.md table.
 - Run `secretspec` commands from `hosts/homelab/`.
-
-## Known issues / things to verify
-
-- `flake.nix` `outputs` destructures `home-manager` but no `home-manager` input is declared in `inputs` (it is only in `flake.lock`). Both configs currently evaluate anyway, but declaring it explicitly (`home-manager.url = "github:nix-community/home-manager"` with `inputs.nixpkgs.follows = "nixpkgs"`) would be cleaner.
 
 ## Working conventions
 
