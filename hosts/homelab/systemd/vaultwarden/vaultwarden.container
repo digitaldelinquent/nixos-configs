@@ -1,14 +1,12 @@
 [Unit]
 Description=vaultwarden
-After=vaultwarden-env.service
-Requires=vaultwarden-env.service
 
 [Container]
 ContainerName=vaultwarden
 Image=docker.io/vaultwarden/server:latest
 Network=proxy.network
 AutoUpdate=registry
-EnvironmentFile=/run/secretspec/vaultwarden.env
+EnvironmentFile=/run/secrets/rendered/vaultwarden.env
 Volume=/var/vaultwarden:/data
 
 [Service]

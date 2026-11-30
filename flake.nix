@@ -8,11 +8,20 @@
             url = "github:nix-community/home-manager";
             inputs.nixpkgs.follows = "nixpkgs";
         };
+        sops-nix = {
+            url = "github:Mic92/sops-nix";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
+        # Encrypted secrets live in a separate private repo (sops-files).
+        secrets = {
+            url = "git+ssh://git@github.com/digitaldelinquent/sops-files.git";
+            flake = false;
+        };
         ghostty = {
             url = "github:ghostty-org/ghostty";
         };
     };
-    outputs = { self, nixpkgs, home-manager, ghostty, ... }@inputs:
+    outputs = { self, nixpkgs, home-manager, sops-nix, secrets, ghostty, ... }@inputs:
     let
         system = "x86_64-linux";
         lib = nixpkgs.lib;
@@ -37,7 +46,9 @@
 
             homelab = nixpkgs.lib.nixosSystem {
                 inherit system;
+                specialArgs = { inherit secrets; };
                 modules = [
+                    sops-nix.nixosModules.sops
                     hosts/homelab/default.nix
                     home-manager.nixosModules.home-manager {
                         home-manager.useGlobalPkgs = true;

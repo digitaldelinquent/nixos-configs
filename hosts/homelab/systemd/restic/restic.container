@@ -1,14 +1,12 @@
 [Unit]
 Description=restic backups
-After=restic-env.service
-Requires=restic-env.service
 
 [Container]
 ContainerName=restic
 Image=docker.io/mazzolino/restic:latest
 Network=proxy.network
 AutoUpdate=registry
-EnvironmentFile=/run/secretspec/restic.env
+EnvironmentFile=/run/secrets/rendered/restic.env
 Environment=RUN_ON_STARTUP=true
 Environment=RESTIC_COMPRESSION=auto
 Environment=RESTIC_BACKUP_SOURCES=/backup

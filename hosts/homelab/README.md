@@ -2,7 +2,7 @@
 
 A single-host homelab on NixOS. Services run as rootful
 [Podman Quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html)
-units, secrets are managed with [secretspec](https://secretspec.dev), and the
+units, secrets are managed with [sops-nix](https://github.com/Mic92/sops-nix), and the
 host is deployed by hand from the `homelab` output of the flake in the repo
 root (this directory lives inside my dotfiles monorepo).
 
@@ -32,29 +32,28 @@ not auto-updated.
 ```
 ../../flake.nix                # repo root flake; the "homelab" output lives here
 default.nix                    # host config: networking, users
-quadlets.nix                   # Podman, Quadlet tree, secretspec, env services
+quadlets.nix                   # Podman and the Quadlet tree
+secrets.nix                    # sops-nix: secret names and per-container env templates
+                               # (encrypted values are in the private sops-files repo)
 hardware-configuration.nix     # this machine's hardware (regenerate on new hardware)
 systemd/                       # the actual service definitions (portable, see below)
-secretspec.toml                # declares secret names only, never values
 docs/                          # setup and recovery guides
 ```
 
-Run `secretspec` commands from this directory, so it finds `secretspec.toml`.
-
 The files in [`systemd/`](systemd/) are plain Quadlet `.container`,
-`.network`, `.volume` and `.build` files (plus small `*-env.service` helper
-units), one directory per service, with nothing NixOS-specific in them. The
+`.network`, `.volume` and `.build` files, one directory per service, with
+nothing NixOS-specific in them. The
 Nix side only enables Podman and links that directory to
 `/etc/containers/systemd/`. On another distro with Podman and systemd you can
-copy the same tree there. You would also need to copy the `*-env.service`
-files to `/etc/systemd/system/`, because Quadlet ignores plain `.service`
-files, and check the host-specific values (see Notes).
+copy the same tree there, but you would need to provide the rendered env files
+under `/run/secrets/rendered/` yourself (they come from sops-nix here) and
+check the host-specific values (see Notes).
 
 ## Secrets
 
-Secrets live in an age-encrypted file on the host
-(`/var/lib/secretspec/store.age`), decrypted at boot into root-only tmpfs
-files that the containers read. Nothing secret is in this repo. See
+Secrets are encrypted with sops (age keys) in a separate private repo, `sops-files`,
+pulled in as a flake input, and decrypted by sops-nix at activation into root-only tmpfs
+files that the containers read. See
 [`docs/SECRETS.md`](docs/SECRETS.md) for setup, adding and rotating secrets.
 
 ## Backups
@@ -75,16 +74,15 @@ nixos-rebuild switch --flake .#homelab \
 
 or run `sudo nixos-rebuild switch --flake .#homelab` on the homelab itself.
 
-Then follow [`docs/SECRETS.md`](docs/SECRETS.md) to create the secretspec
-identity and load your secrets. Containers whose secrets don't exist yet will
-fail to start until you do.
+The first time, follow [`docs/SECRETS.md`](docs/SECRETS.md) to create the
+encrypted `homelab.yaml` in `sops-files` before deploying: the build fails without it, and
+the file must contain every key listed in `secrets.nix`.
 
 - **Containers don't restart on their own.** After a switch that changes a
   Quadlet unit, restart the affected service
   (`sudo systemctl restart <name>.service`) so it picks up the new definition.
 - **Add new secrets first.** If a change needs a new secret, add it to the
-  host's store before deploying, or that service's env unit fails and its
-  container stays down.
+  `homelab.yaml` (in `sops-files`) and `secrets.nix` before deploying, or the build fails.
 - **Changing network config over SSH can cut you off.** Prefer
   `nixos-rebuild boot` plus a reboot, or keep console access handy.
 - **New hardware:** regenerate `hardware-configuration.nix` with

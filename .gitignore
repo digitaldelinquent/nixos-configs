@@ -6,3 +6,9 @@ dots/.config/zsh/.zsh_history
 lazy-lock.json
 .env
 /dots/.config/.DS_Store
+
+# Secrets belong in the private sops-files repo, never here
+secrets.json
+secrets.yaml
+homelab.yaml
+.sops.yaml

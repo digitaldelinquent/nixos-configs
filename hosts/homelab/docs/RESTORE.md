@@ -2,8 +2,8 @@
 
 The `restic` container backs up service data to an S3-compatible Backblaze B2
 bucket every day at 03:30 (and once on startup). Repository, bucket keys and
-password come from secretspec (`RESTIC_REPOSITORY`, `AWS_ACCESS_KEY_ID`,
-`AWS_SECRET_ACCESS_KEY`, `RESTIC_PASSWORD`).
+password come from sops (`restic_repository`, `restic_aws_access_key_id`,
+`restic_aws_secret_access_key`, `restic_password` in `homelab.yaml` in the private `sops-files` repo).
 
 ## What is and isn't backed up
 
@@ -23,7 +23,8 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 
 - `/var/caddy` - certificates and the ACME account are re-issued automatically.
 - The two Podman cache volumes (Immich model cache, Paperless redis).
-- `/var/lib/secretspec/` (`store.age` and `identity.txt`) - see below.
+- The age private keys: your own admin key (`~/.config/sops/age/keys.txt`) and
+  the homelab's SSH host key - see below. `homelab.yaml` itself is in the private `sops-files` repo.
 - `/var/lib/tailscale` - re-authenticate the node instead.
 - `/etc/nixos/hardware-configuration.nix` - regenerate with
   `nixos-generate-config`.
@@ -32,51 +33,47 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 ## Before you need it
 
 Restoring needs the restic password and the B2 keys, and those live in the
-secretspec store. That means **`store.age` and `identity.txt` must be kept
-somewhere that does not depend on this machine** (an off-box password manager,
-not the Vaultwarden running here). If both are lost and the B2 credentials
-and restic password are not recorded elsewhere, the bucket cannot be read.
+encrypted `homelab.yaml` (in the private `sops-files` repo). Reading it needs your **admin age key
+(`~/.config/sops/age/keys.txt`), which must be kept somewhere that does not
+depend on this machine or the workstation** (an off-box password manager, not
+the Vaultwarden running here). The homelab's own SSH host key also decrypts the
+file, but a replacement machine has a new one, so the admin key is what you
+rely on. If the admin key is lost and the B2 credentials and restic password
+are not recorded elsewhere, the bucket cannot be read.
 
 ## Disaster recovery
 
-1. Install NixOS on the replacement machine and deploy this repo (see the
-   README). The first rebuild will start containers whose secrets don't exist
-   yet; those failures are expected.
-2. Restore the secretspec files:
-   ```sh
-   sudo install -d -m 0700 /var/lib/secretspec
-   # copy identity.txt and store.age back, then:
-   sudo chmod 0600 /var/lib/secretspec/identity.txt /var/lib/secretspec/store.age
-   ```
-3. Stop the services so nothing writes while you restore:
+1. Install NixOS on the replacement machine. Add its age key to
+   `sops-files/.sops.yaml` (`ssh <host> 'cat /etc/ssh/ssh_host_ed25519_key.pub' | ssh-to-age`), run
+   `sops updatekeys homelab.yaml` in `sops-files`, push it, `nix flake update secrets`, and
+   deploy this repo (see the README). The services start with their secrets
+   in place.
+2. Stop the services so nothing writes while you restore:
    ```sh
    sudo systemctl stop caddy gotify gotify-database immich-server \
      immich-machine-learning immich-redis immich-database paperless-webserver \
      paperless-database paperless-redis pihole restic uptime-kuma vaultwarden it-tools
    ```
-4. Load the restic credentials into a root shell. With the store restored you
-   can read them from secretspec:
+3. Load the restic credentials into a root shell. The simplest way is to read
+   them from the file sops-nix already decrypted on the host:
    ```sh
    sudo -i
-   nix shell nixpkgs#restic nixpkgs#secretspec
-   export SECRETSPEC_FILE=/etc/secretspec/secretspec.toml
-   export SECRETSPEC_PROVIDER='age:///var/lib/secretspec/store.age?identity=/var/lib/secretspec/identity.txt'
-   for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY RESTIC_REPOSITORY RESTIC_PASSWORD; do
-     export "$v=$(secretspec get $v --reason 'restic restore')"
-   done
+   nix shell nixpkgs#restic
+   set -a; . /run/secrets/rendered/restic.env; set +a
    ```
-   If the store is gone, export those four variables by hand from wherever you
-   recorded them.
-5. Look at what's available and pick a snapshot:
+   If that file isn't there, decrypt them on the workstation with
+   `sops -d homelab.yaml` (in `sops-files`) and export `AWS_ACCESS_KEY_ID`,
+   `AWS_SECRET_ACCESS_KEY`, `RESTIC_REPOSITORY` and `RESTIC_PASSWORD` by hand.
+4. Look at what's available and pick a snapshot:
    ```sh
    restic snapshots
    ```
-6. Restore into a scratch directory. **Run as root** so file ownership is
+5. Restore into a scratch directory. **Run as root** so file ownership is
    preserved (the Postgres directories need their original UIDs):
    ```sh
    restic restore <snapshot-id|latest> --target /restore
    ```
-7. Move each directory into place:
+6. Move each directory into place:
    ```sh
    rsync -a /restore/backup/vaultw/          /var/vaultwarden/
    rsync -a /restore/backup/paperless/       /var/paperless/
@@ -88,7 +85,7 @@ and restic password are not recorded elsewhere, the bucket cannot be read.
    ```
    Restore a single service by running only its `rsync` line (or add
    `--include` to the restic command).
-8. Start the services again and check each one:
+7. Start the services again and check each one:
    ```sh
    sudo systemctl start caddy gotify immich-server paperless-webserver \
      pihole restic uptime-kuma vaultwarden it-tools

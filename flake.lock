@@ -111,7 +111,45 @@
       "inputs": {
         "ghostty": "ghostty",
         "home-manager": "home-manager_2",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "secrets": "secrets",
+        "sops-nix": "sops-nix"
+      }
+    },
+    "secrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795997627,
+        "narHash": "sha256-Nv0zBZaO0jML6m2yEadzRpCF0MaF9Q9rw4cLv1yrbzA=",
+        "ref": "refs/heads/main",
+        "rev": "8d63d48c08ef6c72efdd0e7968d698642cf75b20",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/digitaldelinquent/sops-files.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/digitaldelinquent/sops-files.git"
+      }
+    },
+    "sops-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795471345,
+        "narHash": "sha256-2p8/wnENYHU2Z79Ir/rpq+V1sMI9mSD6xGAlvlbVBUY=",
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "rev": "d5abe5e53200ad48254e8e6bd95e6cef94e66577",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "type": "github"
       }
     },
     "systems": {
