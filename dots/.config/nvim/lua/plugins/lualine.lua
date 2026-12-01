@@ -4,7 +4,7 @@ return {
     config = function()
         require("lualine").setup {
             options = {
-                theme = "catppuccin",
+                theme = "auto", -- follows the colorscheme (catppuccin-mocha)
                 section_separators = "",
                 component_separators = "",
                 icons_enabled = true
