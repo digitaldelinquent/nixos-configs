@@ -68,7 +68,7 @@ binds {
     Ctrl+Print { screenshot show-pointer=false; }
 
     Mod+i { spawn "sysinfo.sh"; }
-    Mod+l { spawn-sh "swaylock -i $HOME/Pictures/wallpapers/the_major.png; systemctl suspend"; }
+    Mod+l { spawn-sh "swaylock -i $HOME/Pictures/wallpapers/the_major.png"; }
     Ctrl+l { quit; }
 }
 
@@ -154,4 +154,4 @@ spawn-sh-at-startup "swaybg -m fill -i $HOME/Pictures/wallpapers/the_major.png"
 spawn-at-startup "notifications.sh"
 spawn-at-startup "ghostty"
 // spawn-at-startup "helium_browser.AppImage"
-spawn-at-startup "firefox"
+spawn-at-startup "brave"
