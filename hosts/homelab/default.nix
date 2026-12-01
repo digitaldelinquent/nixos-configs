@@ -10,6 +10,7 @@
             ./hardware-configuration.nix
             ./quadlets.nix
             ./secrets.nix
+            ./desktop.nix
         ];
 
     # Bootloader Stuffies

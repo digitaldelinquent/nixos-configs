@@ -68,12 +68,12 @@ binds {
     Ctrl+Print { screenshot show-pointer=false; }
 
     Mod+i { spawn "sysinfo.sh"; }
-    Mod+l { spawn-sh "swaylock -i $HOME/.dotfiles/wallpapers/the_major.png; systemctl suspend"; }
+    Mod+l { spawn-sh "swaylock -i $HOME/Pictures/wallpapers/the_major.png; systemctl suspend"; }
     Ctrl+l { quit; }
 }
 
 switch-events {
-    lid-close { spawn "swaylock" "-i" "$HOME/.dotfiles/wallpapers/the_major.png"; }
+    lid-close { spawn-sh "swaylock -i $HOME/Pictures/wallpapers/the_major.png"; }
 }
 
 layout {
@@ -150,7 +150,7 @@ hotkey-overlay {
     skip-at-startup
 }
 
-spawn-sh-at-startup "swaybg -m fill -i $HOME/.dotfiles/wallpapers/the_major.png"
+spawn-sh-at-startup "swaybg -m fill -i $HOME/Pictures/wallpapers/the_major.png"
 spawn-at-startup "notifications.sh"
 spawn-at-startup "ghostty"
 // spawn-at-startup "helium_browser.AppImage"

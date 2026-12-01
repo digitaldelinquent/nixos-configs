@@ -43,6 +43,11 @@
             source = ../dots/.config/swaylock;
             recursive = true;
         };
+        # Wallpapers live in the repo; the niri/swaylock configs read them from here
+        "Pictures/wallpapers" = {
+            source = ../wallpapers;
+            recursive = true;
+        };
         ".local/bin" = {
             source = ../dots/.local/bin;
             recursive = true;
