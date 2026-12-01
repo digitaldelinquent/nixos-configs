@@ -129,6 +129,8 @@
         btop
         vim
         wget
+        unzip # Mason extracts zipped language servers (e.g. terraform-ls)
+        gcc # C compiler; nvim-treesitter compiles parsers with `cc`
         git
     ];
 

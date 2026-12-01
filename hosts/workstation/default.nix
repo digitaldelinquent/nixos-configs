@@ -116,6 +116,7 @@
         man-pages # Additional manual pages
         wget # Gets stuff
         unzip # Unzips stuff
+        gcc # C compiler; nvim-treesitter compiles parsers with `cc`
         wl-clipboard # CLI clipboard tool for wayland
         bluetui # Bluetooth TUI manager
 
