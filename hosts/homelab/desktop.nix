@@ -1,6 +1,7 @@
 # Graphical session for the homelab: niri on Wayland, same as the workstation.
 # The user-level config (niri, ghostty, dunst, ...) comes from home/default.nix;
-# this module only provides what has to exist at the system level.
+# this module only provides what has to exist at the system level. The login
+# screen (SDDM + theme) is shared with the workstation in ../common/sddm.nix.
 { pkgs, ... }:
 
 {
@@ -19,16 +20,6 @@
     };
 
     services = {
-        # Login screen, started on the machine's own display. Same stack as
-        # the workstation (SDDM on Wayland, launching niri), without the theme.
-        displayManager.sddm = {
-            enable = true;
-            wayland = {
-                enable = true;
-                compositorCommand = "${pkgs.niri}/bin/niri --session";
-            };
-        };
-
         # Audio, so the volume keybinds in the niri config work
         pulseaudio.enable = false;
         pipewire = {

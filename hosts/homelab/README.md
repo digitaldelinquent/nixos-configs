@@ -33,7 +33,7 @@ not auto-updated.
 ../../flake.nix                # repo root flake; the "homelab" output lives here
 default.nix                    # host config: networking, users
 quadlets.nix                   # Podman and the Quadlet tree
-desktop.nix                    # niri + SDDM graphical session (system side)
+desktop.nix                    # niri graphical session (system side); the SDDM login is shared in ../common/sddm.nix
 secrets.nix                    # sops-nix: secret names and per-container env templates
                                # (encrypted values are in the private sops-files repo)
 hardware-configuration.nix     # this machine's hardware (regenerate on new hardware)

@@ -11,6 +11,7 @@
             ./quadlets.nix
             ./secrets.nix
             ./desktop.nix
+            ../common/sddm.nix
         ];
 
     # Bootloader Stuffies

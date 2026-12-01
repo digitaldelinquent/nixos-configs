@@ -9,7 +9,8 @@ Personal monorepo: a NixOS workstation config, shared dotfiles (NixOS + macOS), 
 ```
 flake.nix              # two outputs: nixosConfigurations.darkarmy (workstation) and .homelab
 hosts/workstation/     # darkarmy: default.nix, hardware-configuration.nix
-hosts/homelab/         # separate host, see below (default.nix = host config, desktop.nix = niri/SDDM session)
+hosts/common/           # NixOS modules shared by both hosts (sddm.nix: themed SDDM login screen)
+hosts/homelab/         # separate host, see below (default.nix = host config, desktop.nix = niri session)
 home/default.nix       # shared Home Manager module used by both hosts (shell, CLI, niri/GUI, dotfiles)
 home/angel/            # Home Manager user config for angel on the workstation (imports ../default.nix)
 home/admin/            # Home Manager user config for admin on the homelab (imports ../default.nix)
@@ -32,7 +33,7 @@ Brewfile               # macOS/Homebrew CLI tooling
 
 ## Homelab (`hosts/homelab/`)
 
-Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` as the workstation, with the same niri desktop (system side in `hosts/homelab/desktop.nix`, user side from `home/default.nix`). Keep `system.stateVersion` / `home.stateVersion` at `25.11`: those record the install release and must not be bumped with the channel.
+Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` as the workstation, with the same niri desktop (system side in `hosts/homelab/desktop.nix`, user side from `home/default.nix`; the themed SDDM login is shared via `hosts/common/sddm.nix`). Keep `system.stateVersion` / `home.stateVersion` at `25.11`: those record the install release and must not be bumped with the channel.
 
 - Services (Caddy, Pi-hole, Vaultwarden, Immich, Paperless-ngx, Gotify, Uptime Kuma, IT-Tools, Restic→Backblaze B2) are plain **Quadlet** files under `hosts/homelab/systemd/<service>/` (`.container`, `.network`, `.volume`, `.build`). Keep them free of NixOS-specific content: the tree is meant to be copyable to `/etc/containers/systemd` on any systemd+Podman distro. `hosts/homelab/quadlets.nix` just links the tree there.
 - Secrets use **sops-nix** with the encrypted values in a **separate private repo** (`sops-files`: `homelab.yaml`, `.sops.yaml`, `secrets.example.yaml`), pulled in as the non-flake input `secrets` and passed to `hosts/homelab/` via `specialArgs`. Secret names and per-container env templates are in `hosts/homelab/secrets.nix`; `defaultSopsFile = "${secrets}/homelab.yaml"`. sops-nix renders each template to `/run/secrets/rendered/<name>.env` (tmpfs, at activation) and the `.container` files read it with `EnvironmentFile=`; renaming to container-expected variable names happens in the template. New secret → add the key to `secrets.example.yaml` and `sops.secrets`, reference it in a template, add the value with `sops homelab.yaml` in `sops-files`, push, then `nix flake update secrets` here. Test unpushed changes with `--override-input secrets path:$HOME/sops-files`. Never commit secret values, encrypted or not, to this public repo; see `docs/SECRETS.md`.

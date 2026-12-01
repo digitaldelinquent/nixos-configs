@@ -6,7 +6,10 @@
 
 {
     # Include the results of the hardware scan.
-    imports = [ ./hardware-configuration.nix ];
+    imports = [
+        ./hardware-configuration.nix
+        ../common/sddm.nix
+    ];
 
     # Bootloader stuffies
     boot.loader = {
@@ -123,14 +126,6 @@
         swaylock # Screen locker for wayland
         xwayland-satellite # Xwayland integration for non-X compositors
         brightnessctl # CLI tool to configure brightness of the screen
-        (catppuccin-sddm.override {
-            flavor = "macchiato";
-            accent = "lavender";
-            font  = "Noto Sans";
-            fontSize = "9";
-            background = "${../../wallpapers/the_major.png}";
-            loginBackground = true;
-        })
 
         # Audio controls and plumbing
         wireplumber # Pipewire session manager
@@ -170,21 +165,6 @@
                 layout = "us";
                 variant = "";
             };
-        };
-
-        # Display manager - sddm
-        displayManager.sddm = {
-            enable = true;
-            theme = "catppuccin-macchiato-lavender";
-            wayland = {
-                enable = true;
-                compositorCommand = "${pkgs.niri}/bin/niri --session";
-            };
-            extraPackages = with pkgs; [
-                kdePackages.qtsvg
-                kdePackages.qtmultimedia
-                kdePackages.qtvirtualkeyboard
-            ];
         };
 
         # Configure PipeWire
