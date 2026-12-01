@@ -84,6 +84,7 @@
         opencode # I like using open source models to write slop
         lazygit # A better git experience
         tree-sitter # Tree-sitter CLI for neovim
+        gcc # C compiler; nvim-treesitter compiles parsers with `cc`
         jq # JSON processor
 
         # Multi-Media Viewers
