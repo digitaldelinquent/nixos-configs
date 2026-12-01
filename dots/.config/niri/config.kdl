@@ -73,7 +73,7 @@ binds {
 }
 
 switch-events {
-    lid-close { spawn-sh "swaylock -i $HOME/Pictures/wallpapers/the_major.png"; }
+    lid-close { spawn "sh" "-c" "swaylock -i $HOME/Pictures/wallpapers/the_major.png"; }
 }
 
 layout {
