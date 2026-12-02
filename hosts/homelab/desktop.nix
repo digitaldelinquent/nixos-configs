@@ -41,6 +41,7 @@
         brightnessctl # Screen brightness (the keybinds call it)
         wireplumber # PipeWire session manager (wpctl, used by volume.sh)
         playerctl # Media key control
+        wiremix # TUI audio mixer (per-app volume, device selection)
     ];
 
     fonts.packages = with pkgs; [
