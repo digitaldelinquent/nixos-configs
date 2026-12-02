@@ -17,6 +17,9 @@
     programs = {
         niri.enable = true;
         xwayland.enable = true;
+        # Steam has to be enabled at the system level (not via Home Manager):
+        # this also turns on 32-bit graphics drivers and controller udev rules.
+        steam.enable = true;
     };
 
     services = {
