@@ -11,15 +11,11 @@
             ./quadlets.nix
             ./secrets.nix
             ./desktop.nix
+            ../common/default.nix
+            ../common/desktop.nix
             ../common/sddm.nix
             ../common/webhid.nix
         ];
-
-    # Bootloader Stuffies
-    boot.loader = {
-        systemd-boot.enable = true;
-        efi.canTouchEfiVariables = true;
-    };
 
     # Configure netowrking
     networking = {
@@ -57,7 +53,7 @@
         # Firewall configuration
         firewall = {
             enable = true;
-            allowedTCPPorts = [ 
+            allowedTCPPorts = [
                 22 # SSH
                 80 # HTTP
                 443 # HTTPS
@@ -69,26 +65,6 @@
                 22000 # Syncthing
                 21027 # Syncthing
             ];
-        };
-    };
-
-    # Set your time zone.
-    time.timeZone = "America/Los_Angeles";
-
-    i18n = {
-        # Select internationalisation properties.
-        defaultLocale = "en_US.UTF-8";
-
-        extraLocaleSettings = {
-            LC_ADDRESS = "en_US.UTF-8";
-            LC_IDENTIFICATION = "en_US.UTF-8";
-            LC_MEASUREMENT = "en_US.UTF-8";
-            LC_MONETARY = "en_US.UTF-8";
-            LC_NAME = "en_US.UTF-8";
-            LC_NUMERIC = "en_US.UTF-8";
-            LC_PAPER = "en_US.UTF-8";
-            LC_TELEPHONE = "en_US.UTF-8";
-            LC_TIME = "en_US.UTF-8";
         };
     };
 
@@ -108,40 +84,21 @@
             extraGroups = [ "networkmanager" ];
             uid = 1000;
         };
-
-        # Disable root
-        root.hashedPassword = "!";
     };
 
     users.groups.git.gid = 1000;
-
-    # Needed so zsh is a valid login shell (the dotfiles themselves come from Home Manager)
-    programs.zsh.enable = true;
 
     # Home Manager's dconf.settings (dark mode, from the shared home/default.nix) needs
     # the dconf D-Bus service, or its activation fails on a headless box.
     programs.dconf.enable = true;
 
-    # Allow unfree packages
-    nixpkgs.config.allowUnfree = true;
-
-    # List packages installed in system profile.
+    # Homelab-only system packages; shared ones are in ../common/default.nix.
     environment.systemPackages = with pkgs; [
-        btop
         vim
-        wget
-        unzip # Mason extracts zipped language servers (e.g. terraform-ls)
-        gcc # C compiler; nvim-treesitter compiles parsers with `cc`
         git
     ];
 
     services = {
-        # Configure keymap in X11
-        xserver.xkb = {
-            layout = "us";
-            variant = "";
-        };
-
         # List services that you want to enable:
         openssh = {
             # Enable SSH
@@ -152,17 +109,12 @@
             settings.KbdInteractiveAuthentication = false;
             settings.PermitRootLogin = "no";
         };
-        
-        # Enable tailscale
-        tailscale.enable = true;
 
         # Enable mullvad VPN
         mullvad-vpn.enable = true;
     };
 
     # Podman + Quadlet config lives in ./quadlets.nix
-
-    nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
     # Lets `nixos-rebuild --target-host` copy unsigned build outputs from the
     # workstation. Trusted users are effectively root, but admin already has

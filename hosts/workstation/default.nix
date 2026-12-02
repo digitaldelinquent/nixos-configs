@@ -8,15 +8,11 @@
     # Include the results of the hardware scan.
     imports = [
         ./hardware-configuration.nix
+        ../common/default.nix
+        ../common/desktop.nix
         ../common/sddm.nix
         ../common/webhid.nix
     ];
-
-    # Bootloader stuffies
-    boot.loader = {
-        systemd-boot.enable = true;
-        efi.canTouchEfiVariables = true;
-    };
 
     # Configure netowrking
     networking = {
@@ -29,60 +25,22 @@
         # Firewall configuration
         firewall = {
             enable = true;
-            allowedTCPPorts = [ 
+            allowedTCPPorts = [
                 22 # SSH
             ];
         };
     };
-    
+
     hardware = {
         # Enable bluetooth
         bluetooth = {
             enable = true; # enables support for Bluetooth
             powerOnBoot = true; # powers up the default Bluetooth controller on boot
         };
-
-        # Enable hardware acceleration
-        graphics.enable = true;
     };
 
-
-    # rtkit is optional but recommended
-    security.rtkit.enable = true;
-
-    # Set your time zone.
-    time.timeZone = "America/Los_Angeles";
-
-    i18n = {
-        # Select internationalisation properties.
-        defaultLocale = "en_US.UTF-8";
-
-        extraLocaleSettings = {
-            LC_ADDRESS = "en_US.UTF-8";
-            LC_IDENTIFICATION = "en_US.UTF-8";
-            LC_MEASUREMENT = "en_US.UTF-8";
-            LC_MONETARY = "en_US.UTF-8";
-            LC_NAME = "en_US.UTF-8";
-            LC_NUMERIC = "en_US.UTF-8";
-            LC_PAPER = "en_US.UTF-8";
-            LC_TELEPHONE = "en_US.UTF-8";
-            LC_TIME = "en_US.UTF-8";
-        };
-    };
-
-    programs = {
-        # Enable Niri
-        niri.enable = true;
-
-        # Enable zsh shell for use below
-        zsh.enable = true;
-
-        # Enable XWayland
-        xwayland.enable = true;
-
-        # Enable nix ld
-        nix-ld.enable = true;
-    };
+    # Enable nix ld
+    programs.nix-ld.enable = true;
 
     # Define a user account. Don't forget to set a password with ‘passwd’.
     users.users = {
@@ -93,46 +51,20 @@
            packages = with pkgs; [];
            shell = pkgs.zsh;
         };
-
-        # Disable root
-        root.hashedPassword = "!";
     };
 
-    # Allow unfree packages
-    nixpkgs.config.allowUnfree = true;
-
-    # List packages installed in system profile.
-    # User-specific packages live in home/default.nix instead.
+    # Workstation-only system packages. Shared ones are in ../common/{default,desktop}.nix
+    # and user-specific packages live in home/default.nix.
     environment.systemPackages = with pkgs; [
-        # Shell and compositor
         zsh # Shell of choice
-        niri # Scrollable-tiling Wayland compositor
 
         # System utilities
-        btop # Hardware utilization viewer (better than htop)
         fwupd # Firmware update daemon
         pstree # Lists running processes in a tree format
         killall # An easier to use kill command
         man-db # Manual pages
         man-pages # Additional manual pages
-        wget # Gets stuff
-        unzip # Unzips stuff
-        gcc # C compiler; nvim-treesitter compiles parsers with `cc`
-        wl-clipboard # CLI clipboard tool for wayland
         bluetui # Bluetooth TUI manager
-
-        # Wayland/Window manager tools
-        dunst # Notification daemon
-        swaybg # Wallpaper setter for wayland
-        swayidle # Idle management daemon for wayland
-        swaylock # Screen locker for wayland
-        xwayland-satellite # Xwayland integration for non-X compositors
-        brightnessctl # CLI tool to configure brightness of the screen
-
-        # Audio controls and plumbing
-        wireplumber # Pipewire session manager
-        playerctl # CLI tool to control media
-        wiremix # System audio controls
 
         # Networking
         openssh # SSH client and server
@@ -142,39 +74,15 @@
         docker # OCI container runtime
     ];
 
-    # Install fonts
-    fonts.packages = with pkgs; [
-        jetbrains-mono
-        noto-fonts
-        noto-fonts-cjk-sans
-        noto-fonts-color-emoji
-    ];
-
     # Configure services
     services = {
         # Framework Firmware Service
         fwupd.enable = true;
 
-        # Disable PulseAudio
-        pulseaudio.enable = false;
-
-        # Minimal X11 configuration (for xwayland support)
+        # Minimal X11 configuration (for xwayland support); keymap is in ../common/default.nix
         xserver = {
             enable = true;
             videoDrivers = [ "amdgpu" ];
-
-            xkb = {
-                layout = "us";
-                variant = "";
-            };
-        };
-
-        # Configure PipeWire
-        pipewire = {
-            enable = true;
-            alsa.enable = true;
-            alsa.support32Bit = true;
-            pulse.enable = true;
         };
 
         # Configure printing
@@ -188,16 +96,10 @@
 
         # Enable fingerprint reader
         fprintd.enable = true;
-
-        # Tailscale VPN
-        tailscale.enable = true;
     };
 
     # Virtualisation
     virtualisation.docker.enable = true;
-
-    # Enable flakes bc they cool
-    nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions
