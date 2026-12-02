@@ -12,6 +12,7 @@
             ./secrets.nix
             ./desktop.nix
             ../common/sddm.nix
+            ../common/webhid.nix
         ];
 
     # Bootloader Stuffies

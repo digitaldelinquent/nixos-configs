@@ -9,6 +9,7 @@
     imports = [
         ./hardware-configuration.nix
         ../common/sddm.nix
+        ../common/webhid.nix
     ];
 
     # Bootloader stuffies
