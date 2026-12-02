@@ -47,3 +47,17 @@ Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` 
 - Validate Nix changes with `nix flake check` / `nixos-rebuild build --flake .#<host>` (build, not switch) before suggesting a switch. Don't run `switch`, deploy to the homelab, or `nix flake update` unless asked.
 - Commits: one-line, lowercase, imperative messages that are still descriptive enough to understand the change (e.g. `add homelab config and hardware configs to flake`); git identity uses the GitHub noreply address. Commits made by Claude must end with a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer so it's clear which commits were Claude's versus the user's own.
 - Gitignored/local-only: `lazy-lock.json`, zsh history/compdump, tmux plugins, `.env`.
+
+## Ground rules
+
+- Stay inside this repository. Reading the state of the host it configures (logs, `/sys`, `~/.local/share`, `~/.local/state`, running processes) to diagnose a problem is fine; editing or running anything outside the repo needs my ask. Other repos (e.g. `../sops-files`, `../dev/*`) are off-limits unless I ask.
+- Don't read secrets: `.env` files, private keys, tokens, credentials or any other security keys. That includes the `sops-files` repo, the `secrets` flake input in the nix store, and the rendered `/run/secrets/` files on the homelab; work from `secrets.example.yaml` and `hosts/homelab/secrets.nix` for key names.
+
+## Code style
+
+Applies to Nix modules, the shell scripts in `dots/.local/bin/` and the Neovim Lua config.
+
+- Only add an abstraction (a new module, helper function, `let` binding) when it is likely to be reused or keeps two hosts in sync. No abstraction for its own sake, such as a module imported by only one host that isn't useful anywhere else.
+- Code should document itself. Prefer longer, descriptive names over comments; avoid large comment blocks. A short comment is still worth it for the non-obvious *why* (e.g. why a udev rules file is `70-*` rather than `extraRules`).
+- Function/script comments describe intent (what it is for and when to use it), not a step-by-step walkthrough of how it works.
+- No single-letter variable names, ever (shell variables, Lua locals, Nix lambda arguments like `p: ...`). Module import aliases may be short, but prefer a 2-3 letter alias that makes the module obvious over a single letter.
