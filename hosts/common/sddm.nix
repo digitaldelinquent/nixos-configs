@@ -10,7 +10,7 @@
             accent = "lavender";
             font = "Noto Sans";
             fontSize = "9";
-            background = "${../../wallpapers/the_major.png}";
+            background = "${../../wallpapers/nagato.png}";
             loginBackground = true;
         })
     ];
