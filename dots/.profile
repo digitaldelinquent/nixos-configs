@@ -11,17 +11,6 @@ export PATH="$PATH:$HOME/.asdf/shims"
 export PATH="$PATH:/opt/homebrew/opt/openjdk@17/bin"
 # Homebrew (macOS)
 export PATH="$PATH:/opt/homebrew/bin"
-export PATH="$PATH:$HOME/.local/share/cargo/bin"
-export PATH="$PATH:$HOME/.local/bin"
-export PATH="$PATH:$HOME/.local/bin/dotfiles"
-export PATH="$PATH:$HOME/.local/bin/pip"
-export PATH="$PATH:$HOME/.local/bin/scripts"
-export PATH="$PATH:$HOME/Games"
-export PATH="$PATH:$HOME/.asdf/shims"
-# OpenJDK 17 from Homebrew (macOS)
-export PATH="$PATH:/opt/homebrew/opt/openjdk@17/bin"
-# Homebrew (macOS)
-export PATH="$PATH:/opt/homebrew/bin"
 export PATH="$PATH:/opt/homebrew/sbin"
 
 # Environment variables
