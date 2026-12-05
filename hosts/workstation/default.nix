@@ -1,11 +1,8 @@
-# Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
+# System config for the workstation (darkarmy).
 
 { config, pkgs, ... }:
 
 {
-    # Include the results of the hardware scan.
     imports = [
         ./hardware-configuration.nix
         ../common/default.nix
@@ -14,15 +11,13 @@
         ../common/webhid.nix
     ];
 
-    # Configure netowrking
     networking = {
-        hostName = "darkarmy"; # Define your hostname.
+        hostName = "darkarmy";
 
         networkmanager.enable = true;
 
         nameservers = [ "100.90.140.7" "1.1.1.1" ];
 
-        # Firewall configuration
         firewall = {
             enable = true;
             allowedTCPPorts = [
@@ -32,17 +27,14 @@
     };
 
     hardware = {
-        # Enable bluetooth
         bluetooth = {
-            enable = true; # enables support for Bluetooth
-            powerOnBoot = true; # powers up the default Bluetooth controller on boot
+            enable = true;
+            powerOnBoot = true;
         };
     };
 
-    # Enable nix ld
     programs.nix-ld.enable = true;
 
-    # Define a user account. Don't forget to set a password with ‘passwd’.
     users.users = {
         angel = {
            isNormalUser = true;
@@ -74,9 +66,7 @@
         docker # OCI container runtime
     ];
 
-    # Configure services
     services = {
-        # Framework Firmware Service
         fwupd.enable = true;
 
         # Minimal X11 configuration (for xwayland support); keymap is in ../common/default.nix
@@ -85,7 +75,6 @@
             videoDrivers = [ "amdgpu" ];
         };
 
-        # Configure printing
         printing.enable = true;
 
         avahi = {
@@ -94,15 +83,12 @@
             openFirewall = true;
         };
 
-        # Enable fingerprint reader
         fprintd.enable = true;
     };
 
-    # Virtualisation
     virtualisation.docker.enable = true;
 
-    # This value determines the NixOS release from which the default
-    # settings for stateful data, like file locations and database versions
-    # on your system were taken.
+    # Release this machine was installed with; it pins stateful data layouts, so
+    # never bump it along with the nixpkgs channel.
     system.stateVersion = "24.11";
 }

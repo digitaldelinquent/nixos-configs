@@ -1,12 +1,9 @@
--- Set theme
 vim.cmd.colorscheme("catppuccin")
 vim.opt.termguicolors = true
 vim.api.nvim_set_hl(0, "Normal", { ctermbg=None })
 
--- Hide netrw banner
 vim.g.netrw_banner=0
 
--- Show line numbers
 vim.opt.number = true
 
 -- Show file stats
@@ -15,14 +12,12 @@ vim.opt.ruler = true
 -- Blink cursor on error instead of beeping (grr)
 vim.opt.visualbell = true
 
--- Cursor line and column
 vim.opt.cursorline = true
 vim.opt.cursorcolumn = true
 
--- Encoding
 vim.opt.encoding = "utf-8"
 
--- Clipboard copy/paste
+-- Yank and paste through the system clipboard
 vim.opt.clipboard = "unnamedplus"
 
 -- Whitespace

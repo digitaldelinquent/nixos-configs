@@ -1,9 +1,5 @@
-# Wires up Podman + Quadlet. The actual service definitions live as plain
-# Podman Quadlet unit files under ./systemd, not here - that directory is a
-# self-contained tree that also works, unmodified, on any other systemd +
-# Podman distro by copying it to /etc/containers/systemd. Secrets are
-# provided by ./secrets.nix (sops-nix), which renders the env files the
-# containers read from /run/secrets/rendered/.
+# Podman + Quadlet. The services are plain Quadlet units in ./systemd, kept free of
+# NixOS specifics so the tree works on any systemd + Podman distro (docs/HOMELAB.md).
 { pkgs, ... }:
 
 {
@@ -16,13 +12,10 @@
   virtualisation.docker.enable = false;
 
   environment.systemPackages = [
-    pkgs.sops # edit/inspect secrets.yaml on the host if needed
+    pkgs.sops # edit/inspect homelab.yaml on the host if needed
     pkgs.age # age-keygen, key handling
   ];
 
-  # The whole tree is copied verbatim (symlinked via the nix store) into
-  # /etc/containers/systemd, which is where Podman's Quadlet generator reads
-  # from by default - so ./systemd is the same content you'd rsync to
-  # /etc/containers/systemd on a non-NixOS box.
+  # Quadlet's generator reads /etc/containers/systemd, so the tree is linked there verbatim.
   environment.etc."containers/systemd".source = ./systemd;
 }

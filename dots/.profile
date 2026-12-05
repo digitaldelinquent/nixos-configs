@@ -1,4 +1,4 @@
-## Dirs to add to PATH
+# Dirs to add to PATH
 export PATH="$PATH:$HOME/.cargo/bin"
 export PATH="$PATH:$HOME/.local/share/cargo/bin"
 export PATH="$PATH:$HOME/.local/bin"
@@ -7,9 +7,9 @@ export PATH="$PATH:$HOME/.local/bin/pip"
 export PATH="$PATH:$HOME/.local/bin/scripts"
 export PATH="$PATH:$HOME/Games"
 export PATH="$PATH:$HOME/.asdf/shims"
-# Java garbage
+# OpenJDK 17 from Homebrew (macOS)
 export PATH="$PATH:/opt/homebrew/opt/openjdk@17/bin"
-### MACOS HOMEBREW STUFF
+# Homebrew (macOS)
 export PATH="$PATH:/opt/homebrew/bin"
 export PATH="$PATH:$HOME/.local/share/cargo/bin"
 export PATH="$PATH:$HOME/.local/bin"
@@ -18,13 +18,13 @@ export PATH="$PATH:$HOME/.local/bin/pip"
 export PATH="$PATH:$HOME/.local/bin/scripts"
 export PATH="$PATH:$HOME/Games"
 export PATH="$PATH:$HOME/.asdf/shims"
-# Java garbage
+# OpenJDK 17 from Homebrew (macOS)
 export PATH="$PATH:/opt/homebrew/opt/openjdk@17/bin"
-### MACOS HOMEBREW STUFF
+# Homebrew (macOS)
 export PATH="$PATH:/opt/homebrew/bin"
 export PATH="$PATH:/opt/homebrew/sbin"
 
-## Environment Variables
+# Environment variables
 export QT_QPA_PLATFORMTHEME="qt6ct"
 export LESSHISTFILE=-
 export VBOX_USB=usbfs
@@ -34,7 +34,7 @@ export TERMINAL="ghostty"
 export BROWSER="brave"
 export READER="mupdf"
 
-## Forcing XDG
+# Keep tools' files in the XDG base directories instead of cluttering ~
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CACHE_HOME="$HOME/.cache"

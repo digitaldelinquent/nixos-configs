@@ -1,26 +1,20 @@
-# Graphical session shared by every host: niri on Wayland with PipeWire audio.
-# The user-level config (niri, ghostty, dunst, ...) comes from home/default.nix;
-# this module only provides what has to exist at the system level. The login
-# screen (SDDM + theme) is in ./sddm.nix.
+# System side of the niri session shared by every host; the user side (niri,
+# ghostty, dunst, ...) is in home/default.nix and the login screen in ./sddm.nix.
 { pkgs, ... }:
 
 {
-    # Enable hardware acceleration
     hardware.graphics.enable = true;
 
-    # rtkit is optional but recommended for PipeWire
+    # Lets PipeWire use realtime scheduling, which avoids audio crackling under load.
     security.rtkit.enable = true;
 
     programs = {
-        # Enable Niri
         niri.enable = true;
 
-        # Enable XWayland
         xwayland.enable = true;
     };
 
     services = {
-        # Disable PulseAudio
         pulseaudio.enable = false;
 
         # Audio, so the volume keybinds in the niri config work
@@ -47,7 +41,6 @@
         wiremix # TUI audio mixer (per-app volume, device selection)
     ];
 
-    # Install fonts
     fonts.packages = with pkgs; [
         jetbrains-mono
         noto-fonts

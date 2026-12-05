@@ -4,17 +4,14 @@
 { pkgs, ... }:
 
 {
-    # Bootloader stuffies
     boot.loader = {
         systemd-boot.enable = true;
         efi.canTouchEfiVariables = true;
     };
 
-    # Set your time zone.
     time.timeZone = "America/Los_Angeles";
 
     i18n = {
-        # Select internationalisation properties.
         defaultLocale = "en_US.UTF-8";
 
         extraLocaleSettings = {
@@ -33,20 +30,16 @@
     # Needed so zsh is a valid login shell (the dotfiles themselves come from Home Manager)
     programs.zsh.enable = true;
 
-    # Disable root
+    # "!" locks the root password; use sudo from a wheel user instead.
     users.users.root.hashedPassword = "!";
 
-    # Allow unfree packages
     nixpkgs.config.allowUnfree = true;
 
-    # Enable flakes bc they cool
     nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
     services = {
-        # Tailscale VPN
         tailscale.enable = true;
 
-        # Configure keymap in X11
         xserver.xkb = {
             layout = "us";
             variant = "";

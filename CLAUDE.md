@@ -57,9 +57,13 @@ Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` 
 
 ## Code style
 
-Applies to Nix modules, the shell scripts in `dots/.local/bin/` and the Neovim Lua config.
+Applies to every file in the repo: Nix modules, the shell scripts in `dots/.local/bin/`, the Neovim Lua config, the dotfile configs (zsh, tmux, zellij, niri, dunst, ...), the Quadlet units and the Brewfile.
 
 - Only add an abstraction (a new module, helper function, `let` binding) when it is likely to be reused or keeps two hosts in sync. No abstraction for its own sake, such as a module imported by only one host that isn't useful anywhere else.
-- Code should document itself. Prefer longer, descriptive names over comments; avoid large comment blocks. A short comment is still worth it for the non-obvious *why* (e.g. why a udev rules file is `70-*` rather than `extraRules`).
+- Code should document itself. Prefer longer, descriptive names over comments; avoid large comment blocks (keep headers to 2-3 lines and put longer explanations in `docs/`). A short comment is still worth it for the non-obvious *why* (e.g. why a udev rules file is `70-*` rather than `extraRules`).
+- No comments that restate the line below them (`# Enable SSH` over `openssh.enable = true;`). Short section labels in long lists and one-line descriptions of opaque package or option names are fine.
 - Function/script comments describe intent (what it is for and when to use it), not a step-by-step walkthrough of how it works.
+- No generated or copied boilerplate comments: NixOS installer headers, tool-generated default configs (e.g. zellij's), plugin README snippets, ASCII-art banners. `stateVersion` gets a one-line "don't bump it" note, not the stock paragraph.
+- No commented-out code or alternatives; delete it, git history keeps it.
+- Comments must stay accurate: fix or delete one that names the wrong tool, file or behaviour when you touch the code around it.
 - No single-letter variable names, ever (shell variables, Lua locals, Nix lambda arguments like `p: ...`). Module import aliases may be short, but prefer a 2-3 letter alias that makes the module obvious over a single letter.

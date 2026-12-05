@@ -28,7 +28,6 @@ gestures {
 
 binds {
     Mod+Return { spawn "ghostty"; }
-    // Mod+Space { spawn "rofi" "-show" "drun"; }
     Mod+Space { spawn "ghostty" "--class=launcher.sh" "-e" "launcher.sh"; }
 
     Mod+q { close-window; }
@@ -139,8 +138,6 @@ window-rule {
 }
 
 window-rule {
-    // match at-startup=true app-id=r#"^helium$"#
-    // match at-startup=true app-id=r#"^firefox$"#
     match at-startup=true app-id=r#"^brave-browser$"#
     open-on-workspace "browser"
 }
@@ -157,5 +154,4 @@ hotkey-overlay {
 spawn-sh-at-startup "swaybg -m fill -i $HOME/Pictures/wallpapers/nagato.png"
 spawn-at-startup "notifications.sh"
 spawn-at-startup "ghostty"
-// spawn-at-startup "helium_browser.AppImage"
 spawn-at-startup "brave"

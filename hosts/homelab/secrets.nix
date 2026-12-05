@@ -1,11 +1,6 @@
-# Secrets via sops-nix. The encrypted values live in homelab.yaml in the
-# private sops-files repo (flake input `secrets`, see docs/SECRETS.md); this
-# file declares which keys exist and renders the per-container env files that
-# the Quadlet units read.
-#
-# Decryption happens at activation using the host's SSH host key, into
-# tmpfs: /run/secrets/<name> for single values and /run/secrets/rendered/
-# <name> for the templates below. Nothing decrypted touches persistent disk.
+# Declares the sops-nix secret keys and renders the per-container env files the
+# Quadlet units read. Values live in the private sops-files repo (flake input
+# `secrets`) and are only ever decrypted into tmpfs; see docs/SECRETS.md.
 { config, secrets, ... }:
 
 let

@@ -1,8 +1,6 @@
-# Let browser-based configurators (VIA for the Rainy75, Keychron Launcher for
-# the Keychron mouse) talk to the devices over WebHID. hidraw nodes are
-# root-only by default; the uaccess tag gives the logged-in seat user access.
-# The rules ship as a 70-* file because uaccess is applied in
-# 73-seat-late.rules; services.udev.extraRules lands in 99-local.rules, too late.
+# Lets VIA (Rainy75) and Keychron Launcher reach the devices over WebHID, since
+# hidraw nodes are root-only by default. Shipped as a 70-* file because uaccess is
+# applied in 73-seat-late.rules; services.udev.extraRules (99-local.rules) is too late.
 { pkgs, ... }:
 
 {

@@ -31,8 +31,7 @@ return {
                 vim.api.nvim_buf_set_keymap(0,type,key,value,{noremap = true, silent = true})
             end
 
-            -- Set go to declaration/definition key maps
-            local custom_attach = function(client)
+            local map_goto_keys_to_open_in_new_tab = function(client)
                 map("n","gD","<cmd>tab split | lua vim.lsp.buf.declaration()<CR>")
                 map("n","gd","<cmd>tab split | lua vim.lsp.buf.definition()<CR>")
             end
@@ -46,11 +45,10 @@ return {
                 "vimls",
             }
 
-            -- Setup LSPs by iterating
             for _, lsp in ipairs(lsp_servers) do
                 vim.lsp.config(lsp, {
                     capabilities = capabilities,
-                    on_attach = custom_attach
+                    on_attach = map_goto_keys_to_open_in_new_tab
                 })
                 vim.lsp.enable(lsp)
             end

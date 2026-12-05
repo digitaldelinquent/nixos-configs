@@ -15,11 +15,9 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Setup lazy.nvim
 require("lazy").setup({
     spec = {
         { "catppuccin/nvim" },
-        -- import your plugins
         { import = "plugins" }
     },
     -- automatically check for plugin updates

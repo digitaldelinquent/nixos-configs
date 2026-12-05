@@ -1,12 +1,10 @@
-# Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
+# System config for the homelab server. Services are in ./quadlets.nix and ./systemd/.
 
 { config, pkgs, ... }:
 
 {
     imports =
-        [ # Include the results of the hardware scan.
+        [
             ./hardware-configuration.nix
             ./quadlets.nix
             ./secrets.nix
@@ -17,11 +15,9 @@
             ../common/webhid.nix
         ];
 
-    # Configure netowrking
     networking = {
-        hostName = "homelab"; # Define your hostname.
+        hostName = "homelab";
 
-        # Enable networking
         networkmanager = {
             enable = true;
 
@@ -50,7 +46,6 @@
             };
         };
 
-        # Firewall configuration
         firewall = {
             enable = true;
             allowedTCPPorts = [
@@ -69,7 +64,6 @@
     };
 
     users.users = {
-        # Define a user account. Don't forget to set a password with ‘passwd’.
         admin = {
             isNormalUser = true;
             description = "admin";
@@ -99,30 +93,24 @@
     ];
 
     services = {
-        # List services that you want to enable:
         openssh = {
-            # Enable SSH
             enable = true;
 
-            # Require public key authentication for better security
             settings.PasswordAuthentication = false;
             settings.KbdInteractiveAuthentication = false;
             settings.PermitRootLogin = "no";
         };
 
-        # Enable mullvad VPN
         mullvad-vpn.enable = true;
     };
 
-    # Podman + Quadlet config lives in ./quadlets.nix
 
     # Lets `nixos-rebuild --target-host` copy unsigned build outputs from the
     # workstation. Trusted users are effectively root, but admin already has
     # sudo, and the SSH key is the real gate.
     nix.settings.trusted-users = [ "admin" ];
 
-    # This value determines the NixOS release from which the default
-    # settings for stateful data, like file locations and database versions
-    # on your system were taken.
+    # Release this machine was installed with; it pins stateful data layouts, so
+    # never bump it along with the nixpkgs channel.
     system.stateVersion = "25.11";
 }

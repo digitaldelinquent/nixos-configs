@@ -1,4 +1,3 @@
-# Tmux autostart
 if [ -z "${ZELLIJ}" ]; then
    eval "$(zellij setup --generate-auto-start zsh)"
 fi
@@ -10,7 +9,7 @@ SAVEHIST=10000
 mkdir -p $XDG_DATA_HOME/zsh
 HISTFILE=$XDG_DATA_HOME/zsh/history
 
-# Shell compdump
+# Keep the completion dump in the XDG cache instead of $ZDOTDIR
 autoload -Uz compinit
 compinit -d $XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION
 
@@ -18,27 +17,25 @@ compinit -d $XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION
 bindkey -v
 export KEYTIMEOUT=1
 
-## Fixes macOS stupid backspace issue when switching from normal to insert mode
+# Fixes macOS stupid backspace issue when switching from normal to insert mode
 bindkey -M viins "^?" backward-delete-char
 
 # Basic auto/tab complete:
 autoload -U compinit
 zstyle ':completion:*' menu select
 
-# Auto complete with case insenstivity
+# Case-insensitive completion
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
 
 zmodload zsh/complist
 compinit
 _comp_options+=(globdots) # Include hidden files
 
-## Keybinds
+# Keybinds
 
-# History search traversal
 bindkey '^R' history-incremental-pattern-search-backward
 
-# create a zkbd compatible hash;
-# to add other keys to this hash, see: man 5 terminfo
+# Map special keys from terminfo (zkbd-style); see man 5 terminfo for more key names
 typeset -g -A key
 
 key[Home]="${terminfo[khome]}"
@@ -54,7 +51,6 @@ key[PageUp]="${terminfo[kpp]}"
 key[PageDown]="${terminfo[knp]}"
 key[Shift-Tab]="${terminfo[kcbt]}"
 
-# setup key accordingly
 [[ -n "${key[Home]}"      ]] && bindkey -- "${key[Home]}"      beginning-of-line
 [[ -n "${key[End]}"       ]] && bindkey -- "${key[End]}"       end-of-line
 [[ -n "${key[Insert]}"    ]] && bindkey -- "${key[Insert]}"    overwrite-mode
@@ -68,8 +64,7 @@ key[Shift-Tab]="${terminfo[kcbt]}"
 [[ -n "${key[PageDown]}"  ]] && bindkey -- "${key[PageDown]}"  end-of-buffer-or-history
 [[ -n "${key[Shift-Tab]}" ]] && bindkey -- "${key[Shift-Tab]}" reverse-menu-complete
 
-# Finally, make sure the terminal is in application mode, when zle is
-# active. Only then are the values from $terminfo valid.
+# The $terminfo key codes above are only valid while the terminal is in application mode
 if (( ${+terminfo[smkx]} && ${+terminfo[rmkx]} )); then
 	autoload -Uz add-zle-hook-widget
 	function zle_application_mode_start { echoti smkx }
@@ -97,13 +92,11 @@ fi
 source $ZSH_PLUGINS_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2>/dev/null
 source $ZSH_PLUGINS_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
 
-# Plugin Options
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#888888"
 
-# Initialize zoxide
 eval "$(zoxide init zsh --cmd cd)"
 
-# Alias Configuration
+# Aliases
 alias ls="eza --icons"
 alias ll="eza -lg --header --icons"
 alias la="eza -a --icons"
@@ -112,23 +105,18 @@ alias cat="bat --theme Dracula"
 alias ping="prettyping"
 alias vim="nvim"
 
-# Install starship if it doesn't exist
 if ! command -v starship >/dev/null 2>&1; then
     curl -sS https://starship.rs/install.sh | sh
 fi
 
-# Initialize shell prompt
 eval "$(starship init zsh)"
 
-# Inititalize fzf integration
 source <(fzf --zsh)
 
-# Initialize direnv
 if command -v direnv >/dev/null 2>&1; then
     eval "$(direnv hook zsh)"
 fi
 
-# Intitialize devenv
 if command -v devenv >/dev/null 2>&1; then
     eval "$(devenv hook zsh)"
 fi

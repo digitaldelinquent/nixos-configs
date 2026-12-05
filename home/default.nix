@@ -1,12 +1,10 @@
-# Shared Home Manager module, imported by every host (workstation and
-# homelab). Both machines run the same shell, CLI and desktop environment;
-# per-host bits (username, stateVersion, battery handling) live in
-# home/<user>/default.nix.
+# Home Manager config shared by every user on every host; per-user bits (username,
+# stateVersion, the laptop battery timer) live in home/<user>/default.nix.
 { config, pkgs, ... }:
 
 {
-    # Dotfiles from ../dots (shared with macOS via stow)
-    # Symlink individual config dirs to avoid polluting the git repo
+    # Dotfiles from ../dots (shared with macOS via stow), linked per directory so
+    # other apps' files in ~/.config never end up in the repo.
     home.file = {
         ".profile".source = ../dots/.profile;
         ".zprofile".source = ../dots/.zprofile;
@@ -112,7 +110,6 @@
     ];
 
     programs = {
-        # Editor of choice
         neovim = {
             enable = true;
             withPython3 = true;
@@ -128,19 +125,17 @@
             settings.user.name = "digitaldelinquent";
         };
 
-        # Let Home Manager install and manage itself.
         home-manager.enable = true;
     };
 
-    # FORCE DARK MODE
-    ## Force modern GTK4/Libadwaita apps to prefer dark mode
+    # Force modern GTK4/Libadwaita apps to prefer dark mode
     dconf.settings = {
         "org/gnome/desktop/interface" = {
             color-scheme = "prefer-dark";
         };
     };
 
-    ## Force traditional GTK3 apps to use a dark theme
+    # Force traditional GTK3 apps to use a dark theme
     gtk = {
         enable = true;
         theme = {
@@ -150,7 +145,7 @@
         gtk4.theme = null;
     };
 
-    ## Force Qt apps (KDE, VLC, etc.) to mirror the dark GTK settings
+    # Force Qt apps (KDE, VLC, etc.) to mirror the dark GTK settings
     qt = {
         enable = true;
         platformTheme.name = "gtk3";
