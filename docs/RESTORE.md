@@ -46,7 +46,7 @@ are not recorded elsewhere, the bucket cannot be read.
 1. Install NixOS on the replacement machine. Add its age key to
    `sops-files/.sops.yaml` (`ssh <host> 'cat /etc/ssh/ssh_host_ed25519_key.pub' | ssh-to-age`), run
    `sops updatekeys homelab.yaml` in `sops-files`, push it, `nix flake update secrets`, and
-   deploy this repo (see the README). The services start with their secrets
+   deploy this repo (see the [README](../README.md#homelab-nixos)). The services start with their secrets
    in place.
 2. Stop the services so nothing writes while you restore:
    ```sh

@@ -19,6 +19,8 @@ dots/                  # dotfiles shared by NixOS (via Home Manager) and macOS (
   .local/bin/*.sh      # helper scripts bound from niri (volume, brightness, media, launcher, sysinfo, notifications, low_battery)
 wallpapers/            # deployed to ~/Pictures/wallpapers by Home Manager; niri/swaylock read them from there
 Brewfile               # macOS/Homebrew CLI tooling
+README.md              # the only README: repo description, layout and quickstarts; everything else goes in docs/
+docs/                  # HOMELAB.md (services, layout, deploy notes), SECRETS.md, RESTORE.md
 ```
 
 ## Workstation (`darkarmy`)
@@ -28,7 +30,7 @@ Brewfile               # macOS/Homebrew CLI tooling
 - Home Manager releases track nixpkgs; both hosts use the single `home-manager` input and the single `nixpkgs` (nixos-unstable) input.
 - **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/default.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
 - On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots`; `dots/.stow-local-ignore` excludes `.zprofile`. Keep configs portable between the two where feasible.
-- Rebuild: `sudo nixos-rebuild switch --flake ~/.dotfiles#darkarmy` (README still mentions `--impure` for `/etc/nixos/hardware-configuration.nix`, but `hosts/workstation/hardware-configuration.nix` is now imported from the repo).
+- Rebuild: `sudo nixos-rebuild switch --flake ~/.dotfiles#darkarmy` (no `--impure`: `hosts/workstation/hardware-configuration.nix` is imported from the repo).
 - Nix files use 4-space indentation in `flake.nix` and `hosts/workstation/`; `hosts/homelab/quadlets.nix` uses 2 spaces. Match the file you're editing.
 
 ## Homelab (`hosts/homelab/`)
@@ -40,7 +42,7 @@ Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` 
 - Networking: static IP `192.168.1.241/24` via NetworkManager profile; all containers share the `proxy` Podman network (`systemd/proxy.network`); Caddy terminates TLS with a wildcard cert via Cloudflare DNS (custom `caddy.build`). Firewall ports are in `hosts/homelab/default.nix`.
 - Auto-update: containers with `AutoUpdate=registry` are updated by `podman-auto-update.timer`. Caddy (local build) and digest-pinned Immich Postgres/Redis are intentionally excluded.
 - Deploy is manual: `nixos-rebuild switch --flake .#homelab --target-host admin@<homelab> --sudo --ask-sudo-password` (or run locally on the host). Changed Quadlet units are **not** restarted automatically; `sudo systemctl restart <name>.service` afterwards. Be careful with network config changes over SSH.
-- Backup/restore specifics are in `hosts/homelab/docs/RESTORE.md`; secrets workflow in `hosts/homelab/docs/SECRETS.md`. If you add a service with persistent data, update the restic mounts and the RESTORE.md table.
+- Backup/restore specifics are in `docs/RESTORE.md`; secrets workflow in `docs/SECRETS.md`; services, layout and deploy notes in `docs/HOMELAB.md`. If you add a service with persistent data, update the restic mounts and the RESTORE.md table.
 
 ## Working conventions
 

@@ -12,7 +12,7 @@ holds:
 - `secrets.example.yaml`: a template listing every key name.
 
 The names of every secret, and the per-container env templates, are declared
-in [`secrets.nix`](../secrets.nix) and are safe to publish. `flake.lock` only
+in [`secrets.nix`](../hosts/homelab/secrets.nix) and are safe to publish. `flake.lock` only
 records which commit of `sops-files` is in use.
 
 At activation (every `nixos-rebuild switch`, and at boot) sops-nix decrypts
@@ -68,7 +68,7 @@ nix flake update secrets
 ```
 
 Every key in `secrets.example.yaml` must be present in `homelab.yaml`, or the
-build fails. Deploy as described in the README.
+build fails. Deploy as described in the [README](../README.md#homelab-nixos).
 
 ## Testing a change before pushing it
 
