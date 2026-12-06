@@ -68,6 +68,9 @@ folders read-only, because Syncthing would revert any change made on the receivi
 Syncthing's folders are set up in its web UI (`syncthing.` subdomain), not in this repo:
 
 - Set a GUI username and password first, since the UI is reachable through Caddy.
+- The sync port only listens on the homelab's Tailscale IP. On every device, turn off
+  Global Discovery, Relaying, NAT traversal and Local Discovery (Settings, Connections)
+  and set each remote device's address to its tailnet one, e.g. `tcp://homelab:22000`.
 - On the homelab, add each folder under `/sync/phone` or `/sync/workstation` as
   **Receive Only**, with **Staggered** file versioning. One-way sync still mirrors
   deletes, and versioning keeps the deleted copies in `.stversions/`.

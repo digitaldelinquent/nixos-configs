@@ -52,12 +52,9 @@
                 80 # HTTP
                 443 # HTTPS
                 53 # DNS
-                22000 # Syncthing
             ];
             allowedUDPPorts = [
                 53 # DNS
-                22000 # Syncthing
-                21027 # Syncthing
             ];
         };
     };
