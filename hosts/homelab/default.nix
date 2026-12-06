@@ -102,6 +102,10 @@
         };
 
         mullvad-vpn.enable = true;
+
+        # Tailscale SSH: the tailnet policy's ssh rules decide who can log in, no keys.
+        # OpenSSH above still serves the LAN as a fallback.
+        tailscale.extraSetFlags = [ "--ssh" ];
     };
 
 
