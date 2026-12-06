@@ -1,4 +1,6 @@
 if [ -z "${ZELLIJ}" ]; then
+   # Close the terminal when zellij exits instead of dropping to a bare shell
+   export ZELLIJ_AUTO_EXIT=true
    eval "$(zellij setup --generate-auto-start zsh)"
 fi
 
