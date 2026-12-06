@@ -13,8 +13,8 @@ host is deployed by hand from the `homelab` output of the flake in the repo root
 - Vaultwarden: Backup copy of a Bitwarden vault.
 - Immich: Photo library.
 - Paperless-ngx: Document management.
-- copyparty: Web file browser for `/home/admin/files` (`copyparty.` subdomain).
-- Syncthing: Receives the phone and workstation folders into `/home/admin/files`.
+- copyparty: Web file browser for `/home/admin/sync` (`copyparty.` subdomain).
+- Syncthing: Receives the phone and workstation folders into `/home/admin/sync`.
 - Gotify: Push notifications.
 - Uptime Kuma: Application uptime monitoring.
 - IT-Tools: Handy developer utilities.
@@ -62,14 +62,14 @@ adding and rotating secrets.
 
 ## Files (copyparty + Syncthing)
 
-`/home/admin/files` holds `phone/` and `workstation/`, which Syncthing fills, and
-`documents/`, which is edited through copyparty. copyparty shows the two synced
+`/home/admin/sync` holds `phone/` and `workstation/`, which Syncthing fills, and
+`homelab/`, which is edited through copyparty. copyparty shows the two synced
 folders read-only, because Syncthing would revert any change made on the receiving side.
 
 Syncthing's folders are set up in its web UI (`syncthing.` subdomain), not in this repo:
 
 - Set a GUI username and password first, since the UI is reachable through Caddy.
-- On the homelab, add each folder under `/files/phone` or `/files/workstation` as
+- On the homelab, add each folder under `/sync/phone` or `/sync/workstation` as
   **Receive Only**, with **Staggered** file versioning. One-way sync still mirrors
   deletes, and versioning keeps the deleted copies in `.stversions/`.
 - On the phone (Syncthing-Fork on Android, Möbius Sync on iOS) and the workstation,

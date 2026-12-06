@@ -1,5 +1,5 @@
 [Unit]
-Description=copyparty file server for /home/admin/files
+Description=copyparty file server for /home/admin/sync
 
 [Container]
 ContainerName=copyparty
@@ -8,7 +8,7 @@ Network=proxy.network
 AutoUpdate=registry
 # admin:users, so files uploaded here and files Syncthing writes have the same owner.
 User=1001:100
-Volume=/home/admin/files:/w
+Volume=/home/admin/sync:/w
 Volume=/var/copyparty:/cfg
 Volume=/etc/containers/systemd/copyparty/copyparty.conf:/cfg/copyparty.conf:ro
 Volume=/run/secrets/rendered/copyparty-accounts.conf:/cfg/accounts.conf:ro

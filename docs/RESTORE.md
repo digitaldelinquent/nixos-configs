@@ -18,7 +18,7 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 | `/backup/pihole-dnsmasq` | `/var/pihole-dnsmasq` |
 | `/backup/uptime-kuma` | `/var/uptime-kuma` |
 | `/backup/gotify` | `/var/gotify` |
-| `/backup/files` | `/home/admin/files` |
+| `/backup/sync` | `/home/admin/sync` |
 | `/backup/syncthing` | `/var/syncthing` |
 
 **Not** backed up:
@@ -86,7 +86,7 @@ are not recorded elsewhere, the bucket cannot be read.
    rsync -a /restore/backup/pihole-dnsmasq/  /var/pihole-dnsmasq/
    rsync -a /restore/backup/uptime-kuma/     /var/uptime-kuma/
    rsync -a /restore/backup/gotify/          /var/gotify/
-   rsync -a /restore/backup/files/           /home/admin/files/
+   rsync -a /restore/backup/sync/            /home/admin/sync/
    rsync -a /restore/backup/syncthing/       /var/syncthing/
    ```
    Restore a single service by running only its `rsync` line (or add

@@ -20,7 +20,7 @@ Volume=/var/pihole:/backup/pihole
 Volume=/var/pihole-dnsmasq:/backup/pihole-dnsmasq
 Volume=/var/uptime-kuma:/backup/uptime-kuma
 Volume=/var/gotify:/backup/gotify
-Volume=/home/admin/files:/backup/files
+Volume=/home/admin/sync:/backup/sync
 Volume=/var/syncthing:/backup/syncthing
 
 [Service]
