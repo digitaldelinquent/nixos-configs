@@ -26,11 +26,6 @@ in
       immich_db_username = { };
       immich_db_password = { };
 
-      paperless_db_database_name = { };
-      paperless_db_username = { };
-      paperless_db_password = { };
-      paperless_secret_key = { };
-
       restic_aws_access_key_id = { };
       restic_aws_secret_access_key = { };
       restic_repository = { };
@@ -74,16 +69,6 @@ in
       '';
       "immich-server.env".content = ''
         DB_PASSWORD=${ph.immich_db_password}
-      '';
-
-      "paperless-database.env".content = ''
-        POSTGRES_DB=${ph.paperless_db_database_name}
-        POSTGRES_USER=${ph.paperless_db_username}
-        POSTGRES_PASSWORD=${ph.paperless_db_password}
-      '';
-      "paperless-webserver.env".content = ''
-        PAPERLESS_DBPASS=${ph.paperless_db_password}
-        PAPERLESS_SECRET_KEY=${ph.paperless_secret_key}
       '';
 
       "restic.env".content = ''

@@ -9,7 +9,7 @@ NixOS config for my homelab, and the dotfiles both of them share with my Mac.
 - **Workstation:** a laptop running niri (Wayland), Ghostty, Zellij/tmux,
   Neovim and zsh.
 - **Homelab:** a single NixOS server running self-hosted services (Caddy,
-  Pi-hole, Vaultwarden, Immich, Paperless-ngx, ...) as Podman Quadlet units,
+  Pi-hole, Vaultwarden, Immich, copyparty, Syncthing, ...) as Podman Quadlet units,
   with the same niri desktop as the workstation. See
   [`docs/HOMELAB.md`](docs/HOMELAB.md).
 - **Dotfiles:** everything under `dots/`, linked into place by Home Manager on

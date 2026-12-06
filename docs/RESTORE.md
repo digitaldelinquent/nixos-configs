@@ -12,7 +12,6 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 | Snapshot path | Host path |
 |---|---|
 | `/backup/vaultw` | `/var/vaultwarden` |
-| `/backup/paperless` | `/var/paperless` |
 | `/backup/immich` | `/var/immich` |
 | `/backup/pihole` | `/var/pihole` |
 | `/backup/pihole-dnsmasq` | `/var/pihole-dnsmasq` |
@@ -25,7 +24,7 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 
 - `/var/caddy` - certificates and the ACME account are re-issued automatically.
 - `/var/copyparty` - copyparty's file index and thumbnails, rebuilt on startup.
-- The two Podman cache volumes (Immich model cache, Paperless redis).
+- The Immich model cache Podman volume.
 - The age private keys: your own admin key (`~/.config/sops/age/keys.txt`) and
   the homelab's SSH host key - see below. `homelab.yaml` itself is in the private `sops-files` repo.
 - `/var/lib/tailscale` - re-authenticate the node instead.
@@ -54,9 +53,8 @@ are not recorded elsewhere, the bucket cannot be read.
 2. Stop the services so nothing writes while you restore:
    ```sh
    sudo systemctl stop caddy gotify gotify-database immich-server \
-     immich-machine-learning immich-redis immich-database paperless-webserver \
-     paperless-database paperless-redis pihole restic uptime-kuma vaultwarden it-tools \
-     copyparty syncthing
+     immich-machine-learning immich-redis immich-database pihole restic \
+     uptime-kuma vaultwarden it-tools copyparty syncthing
    ```
 3. Load the restic credentials into a root shell. The simplest way is to read
    them from the file sops-nix already decrypted on the host:
@@ -80,7 +78,6 @@ are not recorded elsewhere, the bucket cannot be read.
 6. Move each directory into place:
    ```sh
    rsync -a /restore/backup/vaultw/          /var/vaultwarden/
-   rsync -a /restore/backup/paperless/       /var/paperless/
    rsync -a /restore/backup/immich/          /var/immich/
    rsync -a /restore/backup/pihole/          /var/pihole/
    rsync -a /restore/backup/pihole-dnsmasq/  /var/pihole-dnsmasq/
@@ -93,7 +90,7 @@ are not recorded elsewhere, the bucket cannot be read.
    `--include` to the restic command).
 7. Start the services again and check each one:
    ```sh
-   sudo systemctl start caddy gotify immich-server paperless-webserver \
+   sudo systemctl start caddy gotify immich-server \
      pihole restic uptime-kuma vaultwarden it-tools copyparty syncthing
    sudo podman ps
    ```
@@ -103,11 +100,10 @@ are not recorded elsewhere, the bucket cannot be read.
 ## Caveats
 
 - **Databases are copied while running.** The Postgres directories (Immich,
-  Paperless, Gotify) are file-level copies of a live database, so a snapshot is
+  Gotify) are file-level copies of a live database, so a snapshot is
   crash-consistent rather than clean. Postgres normally recovers from that by
   replaying its log on startup, but it is the weakest part of this setup.
-  Paperless can export its data (`document_exporter`, writing into
-  `/var/paperless/export`) and Immich can write database dumps; use those as a
+  Immich can write database dumps; use those as a
   second line of defence if the data matters.
 - **Gotify tokens.** Senders such as Uptime Kuma hold Gotify app tokens. Gotify
   and Uptime Kuma are both backed up so the tokens stay consistent; restoring

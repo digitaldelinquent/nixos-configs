@@ -12,7 +12,6 @@ host is deployed by hand from the `homelab` output of the flake in the repo root
 - Pi-hole: Ad-blocking and local DNS.
 - Vaultwarden: Backup copy of a Bitwarden vault.
 - Immich: Photo library.
-- Paperless-ngx: Document management.
 - copyparty: Web file browser for `/home/admin/sync` (`copyparty.` subdomain).
 - Syncthing: Receives the phone and workstation folders into `/home/admin/sync`.
 - Gotify: Push notifications.

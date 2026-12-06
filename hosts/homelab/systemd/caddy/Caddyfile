@@ -30,11 +30,6 @@
         reverse_proxy immich-server:2283
     }
 
-    @paperless host paperless.digitaldelinquency.xyz
-    handle @paperless {
-        reverse_proxy paperless-webserver:8000
-    }
-
     @copyparty host copyparty.digitaldelinquency.xyz
     handle @copyparty {
         reverse_proxy copyparty:3923
