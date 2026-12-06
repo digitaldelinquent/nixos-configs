@@ -49,7 +49,6 @@
         firewall = {
             enable = true;
             allowedTCPPorts = [
-                22 # SSH
                 80 # HTTP
                 443 # HTTPS
                 53 # DNS
@@ -93,8 +92,11 @@
     ];
 
     services = {
+        # Kept for its host key, which sops-nix decrypts with; logins go through
+        # Tailscale SSH, so sshd isn't reachable from the LAN.
         openssh = {
             enable = true;
+            openFirewall = false;
 
             settings.PasswordAuthentication = false;
             settings.KbdInteractiveAuthentication = false;
