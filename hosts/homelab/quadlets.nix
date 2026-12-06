@@ -16,6 +16,17 @@
     pkgs.age # age-keygen, key handling
   ];
 
+  # Bind-mount sources owned by admin, since copyparty and syncthing run as admin
+  # (Quadlet can't chown, and podman would create missing ones as root).
+  systemd.tmpfiles.rules = [
+    "d /home/admin/files 0750 admin users -"
+    "d /home/admin/files/documents 0750 admin users -"
+    "d /home/admin/files/phone 0750 admin users -"
+    "d /home/admin/files/workstation 0750 admin users -"
+    "d /var/copyparty 0750 admin users -"
+    "d /var/syncthing 0750 admin users -"
+  ];
+
   # Quadlet's generator reads /etc/containers/systemd, so the tree is linked there verbatim.
   environment.etc."containers/systemd".source = ./systemd;
 }

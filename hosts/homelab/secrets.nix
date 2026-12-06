@@ -14,6 +14,8 @@ in
     secrets = {
       cloudflare_api_token = { };
 
+      copyparty_angel_password = { };
+
       gotify_db_database_name = { };
       gotify_db_username = { };
       gotify_db_password = { };
@@ -37,12 +39,21 @@ in
       vaultwarden_admin_token = { };
     };
 
-    # One template per Quadlet EnvironmentFile=. The left-hand names are
-    # what each container expects, so renaming happens right here.
+    # One template per file a Quadlet unit reads (EnvironmentFile= or a mounted
+    # config). The left-hand names are what each container expects.
     templates = {
       "caddy.env".content = ''
         CLOUDFLARE_API_TOKEN=${ph.cloudflare_api_token}
       '';
+
+      # copyparty reads accounts from a config file, not env vars; it runs as admin.
+      "copyparty-accounts.conf" = {
+        owner = "admin";
+        content = ''
+          [accounts]
+            angel: ${ph.copyparty_angel_password}
+        '';
+      };
 
       "gotify-database.env".content = ''
         POSTGRES_DB=${ph.gotify_db_database_name}

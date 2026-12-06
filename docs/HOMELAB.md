@@ -13,6 +13,8 @@ host is deployed by hand from the `homelab` output of the flake in the repo root
 - Vaultwarden: Backup copy of a Bitwarden vault.
 - Immich: Photo library.
 - Paperless-ngx: Document management.
+- copyparty: Web file browser for `/home/admin/files` (`files.` subdomain).
+- Syncthing: Receives the phone and workstation folders into `/home/admin/files`.
 - Gotify: Push notifications.
 - Uptime Kuma: Application uptime monitoring.
 - IT-Tools: Handy developer utilities.
@@ -57,6 +59,21 @@ Secrets are encrypted with sops (age keys) in a separate private repo, `sops-fil
 pulled in as a flake input, and decrypted by sops-nix at activation into root-only tmpfs
 files that the containers read. See [`SECRETS.md`](SECRETS.md) for setup,
 adding and rotating secrets.
+
+## Files (copyparty + Syncthing)
+
+`/home/admin/files` holds `phone/` and `workstation/`, which Syncthing fills, and
+`documents/`, which is edited through copyparty. copyparty shows the two synced
+folders read-only, because Syncthing would revert any change made on the receiving side.
+
+Syncthing's folders are set up in its web UI (`syncthing.` subdomain), not in this repo:
+
+- Set a GUI username and password first, since the UI is reachable through Caddy.
+- On the homelab, add each folder under `/files/phone` or `/files/workstation` as
+  **Receive Only**, with **Staggered** file versioning. One-way sync still mirrors
+  deletes, and versioning keeps the deleted copies in `.stversions/`.
+- On the phone (Syncthing-Fork on Android, Möbius Sync on iOS) and the workstation,
+  set the same folders to **Send Only**.
 
 ## Backups
 

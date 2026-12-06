@@ -18,10 +18,13 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 | `/backup/pihole-dnsmasq` | `/var/pihole-dnsmasq` |
 | `/backup/uptime-kuma` | `/var/uptime-kuma` |
 | `/backup/gotify` | `/var/gotify` |
+| `/backup/files` | `/home/admin/files` |
+| `/backup/syncthing` | `/var/syncthing` |
 
 **Not** backed up:
 
 - `/var/caddy` - certificates and the ACME account are re-issued automatically.
+- `/var/copyparty` - copyparty's file index and thumbnails, rebuilt on startup.
 - The two Podman cache volumes (Immich model cache, Paperless redis).
 - The age private keys: your own admin key (`~/.config/sops/age/keys.txt`) and
   the homelab's SSH host key - see below. `homelab.yaml` itself is in the private `sops-files` repo.
@@ -52,7 +55,8 @@ are not recorded elsewhere, the bucket cannot be read.
    ```sh
    sudo systemctl stop caddy gotify gotify-database immich-server \
      immich-machine-learning immich-redis immich-database paperless-webserver \
-     paperless-database paperless-redis pihole restic uptime-kuma vaultwarden it-tools
+     paperless-database paperless-redis pihole restic uptime-kuma vaultwarden it-tools \
+     copyparty syncthing
    ```
 3. Load the restic credentials into a root shell. The simplest way is to read
    them from the file sops-nix already decrypted on the host:
@@ -82,13 +86,15 @@ are not recorded elsewhere, the bucket cannot be read.
    rsync -a /restore/backup/pihole-dnsmasq/  /var/pihole-dnsmasq/
    rsync -a /restore/backup/uptime-kuma/     /var/uptime-kuma/
    rsync -a /restore/backup/gotify/          /var/gotify/
+   rsync -a /restore/backup/files/           /home/admin/files/
+   rsync -a /restore/backup/syncthing/       /var/syncthing/
    ```
    Restore a single service by running only its `rsync` line (or add
    `--include` to the restic command).
 7. Start the services again and check each one:
    ```sh
    sudo systemctl start caddy gotify immich-server paperless-webserver \
-     pihole restic uptime-kuma vaultwarden it-tools
+     pihole restic uptime-kuma vaultwarden it-tools copyparty syncthing
    sudo podman ps
    ```
    Watch the database containers' logs (`sudo podman logs <name>`) on the
