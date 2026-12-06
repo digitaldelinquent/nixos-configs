@@ -13,7 +13,7 @@ host is deployed by hand from the `homelab` output of the flake in the repo root
 - Vaultwarden: Backup copy of a Bitwarden vault.
 - Immich: Photo library.
 - Paperless-ngx: Document management.
-- copyparty: Web file browser for `/home/admin/files` (`files.` subdomain).
+- copyparty: Web file browser for `/home/admin/files` (`copyparty.` subdomain).
 - Syncthing: Receives the phone and workstation folders into `/home/admin/files`.
 - Gotify: Push notifications.
 - Uptime Kuma: Application uptime monitoring.

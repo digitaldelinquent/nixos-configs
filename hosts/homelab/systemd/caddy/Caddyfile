@@ -35,8 +35,8 @@
         reverse_proxy paperless-webserver:8000
     }
 
-    @files host files.digitaldelinquency.xyz
-    handle @files {
+    @copyparty host copyparty.digitaldelinquency.xyz
+    handle @copyparty {
         reverse_proxy copyparty:3923
     }
 
