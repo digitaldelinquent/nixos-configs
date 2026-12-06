@@ -73,6 +73,7 @@
         bat # Pretty cat alternative
         fzf # Cool fuzzy finding tool!
         fastfetch # Something cool to put in your shell rc
+        fetch # Animated 3D fetch, spins the distro logo
         prettyping # Pretty ping alternative
         cmatrix # Terminal screensaver kinda
 
