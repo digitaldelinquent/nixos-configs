@@ -9,7 +9,12 @@ in
 {
   sops = {
     defaultSopsFile = "${secrets}/homelab.yaml";
-    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    # A dedicated age key instead of the SSH host key, so the host needs no sshd.
+    # Created by hand (docs/SECRETS.md); no generateKey, so a missing key fails loudly.
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = [ ];
+    };
 
     secrets = {
       cloudflare_api_token = { };

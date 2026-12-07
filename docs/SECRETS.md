@@ -16,7 +16,7 @@ in [`secrets.nix`](../hosts/homelab/secrets.nix) and are safe to publish. `flake
 records which commit of `sops-files` is in use.
 
 At activation (every `nixos-rebuild switch`, and at boot) sops-nix decrypts
-the secrets with the homelab's SSH host key (`/etc/ssh/ssh_host_ed25519_key`)
+the secrets with the homelab's age key (`/var/lib/sops-nix/key.txt`)
 and renders one env file per container into tmpfs, at
 `/run/secrets/rendered/<name>.env` (root-only, gone on reboot). Each
 Quadlet `.container` unit reads its file with
@@ -29,8 +29,8 @@ Two keys can decrypt `homelab.yaml` (set in `sops-files/.sops.yaml`):
 
 - **admin**: your own age key, on the workstation
   (`~/.config/sops/age/keys.txt`), used to edit the file.
-- **homelab**: the host's SSH host key converted to an age key, used by
-  sops-nix at activation.
+- **homelab**: an age key kept on the host at `/var/lib/sops-nix/key.txt`,
+  used by sops-nix at activation.
 
 Nix fetches `sops-files` over SSH with your normal key, so the workstation
 deploys fine. `nixos-rebuild --target-host` builds on the workstation, so the
@@ -44,10 +44,10 @@ homelab itself never needs access to the private repo.
 mkdir -p ~/.config/sops/age
 nix shell nixpkgs#age -c age-keygen -o ~/.config/sops/age/keys.txt
 
-# The homelab's age public key, from its SSH host key (fetched over
-# authenticated SSH, not an unauthenticated ssh-keyscan).
-ssh admin@digitaldelinquency.xyz 'cat /etc/ssh/ssh_host_ed25519_key.pub' \
-  | nix run nixpkgs#ssh-to-age
+# On the homelab: its own age key. The last command prints the public key.
+sudo mkdir -p /var/lib/sops-nix
+sudo age-keygen -o /var/lib/sops-nix/key.txt
+sudo age-keygen -y /var/lib/sops-nix/key.txt
 ```
 
 Put both public keys into `sops-files/.sops.yaml`, then create and fill the
@@ -100,8 +100,8 @@ changes.
 ## Rotating or adding keys
 
 After changing the recipients in `sops-files/.sops.yaml`, re-encrypt with
-`sops updatekeys homelab.yaml`. A replacement homelab gets a new SSH host key,
-so add its age key and run `updatekeys` before deploying.
+`sops updatekeys homelab.yaml`. A replacement homelab needs a new age key (see One-time setup),
+so add its public key and run `updatekeys` before deploying.
 
 ## Inspecting what's stored
 

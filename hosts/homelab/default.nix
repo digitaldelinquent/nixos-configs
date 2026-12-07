@@ -89,21 +89,10 @@
     ];
 
     services = {
-        # Kept for its host key, which sops-nix decrypts with; logins go through
-        # Tailscale SSH, so sshd isn't reachable from the LAN.
-        openssh = {
-            enable = true;
-            openFirewall = false;
-
-            settings.PasswordAuthentication = false;
-            settings.KbdInteractiveAuthentication = false;
-            settings.PermitRootLogin = "no";
-        };
-
         mullvad-vpn.enable = true;
 
-        # Tailscale SSH: the tailnet policy's ssh rules decide who can log in, no keys.
-        # OpenSSH above still serves the LAN as a fallback.
+        # Tailscale SSH is the only way in: the tailnet policy's ssh rules decide who
+        # can log in, no keys. There is no sshd.
         tailscale.extraSetFlags = [ "--ssh" ];
     };
 

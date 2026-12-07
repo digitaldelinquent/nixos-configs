@@ -26,7 +26,7 @@ Backed up (snapshot paths are the container-side paths under `/backup`):
 - `/var/copyparty` - copyparty's file index and thumbnails, rebuilt on startup.
 - The Immich model cache Podman volume.
 - The age private keys: your own admin key (`~/.config/sops/age/keys.txt`) and
-  the homelab's SSH host key - see below. `homelab.yaml` itself is in the private `sops-files` repo.
+  the homelab's age key (`/var/lib/sops-nix/key.txt`) - see below. `homelab.yaml` itself is in the private `sops-files` repo.
 - `/var/lib/tailscale` - re-authenticate the node instead.
 - `/etc/nixos/hardware-configuration.nix` - regenerate with
   `nixos-generate-config`.
@@ -38,15 +38,17 @@ Restoring needs the restic password and the B2 keys, and those live in the
 encrypted `homelab.yaml` (in the private `sops-files` repo). Reading it needs your **admin age key
 (`~/.config/sops/age/keys.txt`), which must be kept somewhere that does not
 depend on this machine or the workstation** (an off-box password manager, not
-the Vaultwarden running here). The homelab's own SSH host key also decrypts the
-file, but a replacement machine has a new one, so the admin key is what you
+the Vaultwarden running here). The homelab's own age key also decrypts the
+file, but a replacement machine gets a new one, so the admin key is what you
 rely on. If the admin key is lost and the B2 credentials and restic password
 are not recorded elsewhere, the bucket cannot be read.
 
 ## Disaster recovery
 
-1. Install NixOS on the replacement machine. Add its age key to
-   `sops-files/.sops.yaml` (`ssh <host> 'cat /etc/ssh/ssh_host_ed25519_key.pub' | ssh-to-age`), run
+1. Install NixOS on the replacement machine. Create its age key
+   (`sudo mkdir -p /var/lib/sops-nix && sudo age-keygen -o /var/lib/sops-nix/key.txt`),
+   add the public key (`sudo age-keygen -y /var/lib/sops-nix/key.txt`) to
+   `sops-files/.sops.yaml`, run
    `sops updatekeys homelab.yaml` in `sops-files`, push it, `nix flake update secrets`, and
    deploy this repo (see the [README](../README.md#homelab-nixos)). The services start with their secrets
    in place.

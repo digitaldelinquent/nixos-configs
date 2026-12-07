@@ -119,11 +119,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796525284,
-        "narHash": "sha256-ZmsiO7T1Nel6wpfEiw4G1CGYxEIejLBCqIayl6o1d3U=",
+        "lastModified": 1796621317,
+        "narHash": "sha256-sxCWcP1QiYM7HZ6azB49nLvFrRzCJooSBxQ0eRCc9JA=",
         "ref": "refs/heads/main",
-        "rev": "b12287b37bd7a1da9e933c50da9a29e2fc7afdca",
-        "revCount": 2,
+        "rev": "311671897a7819a959f5f28b25b970efecd37eac",
+        "revCount": 4,
         "type": "git",
         "url": "ssh://git@github.com/digitaldelinquent/sops-files.git"
       },
