@@ -285,3 +285,20 @@ ui {
 
 show_startup_tips false
 
+
+// The Zellij terminal window (`zellij terminal`), matching the old Ghostty setup.
+// Colors follow the theme above. Blur isn't set: it's ignored on niri.
+terminal {
+    font "JetBrains Mono"
+    font_size 12
+    // Like Ghostty's -liga: JetBrains Mono's arrows (->, =>) come from calt and stay on.
+    font_features "-liga"
+    opacity 0.9
+    // Only read from 0.46.1 on; until then niri's prefer-no-csd removes the titlebar.
+    window_decorations false
+}
+
+// niri has no bar to show a tray icon in; notifications still go to dunst.
+attention {
+    tray_icon false
+}

@@ -26,8 +26,13 @@ gestures {
     }
 }
 
+// Ask clients to drop their own titlebars (the Zellij terminal draws one otherwise).
+prefer-no-csd
+
 binds {
-    Mod+Return { spawn "ghostty"; }
+    // Reopens the "main" session (resurrecting it if needed); Shift starts a new one.
+    Mod+Return { spawn "zellij" "terminal" "--create" "main"; }
+    Mod+Shift+Return { spawn "zellij" "terminal"; }
     Mod+Space { spawn "ghostty" "--class=launcher.sh" "-e" "launcher.sh"; }
 
     Mod+q { close-window; }
@@ -143,7 +148,7 @@ window-rule {
 }
 
 window-rule {
-    match at-startup=true app-id=r#"^com\.mitchellh\.ghostty$"#
+    match at-startup=true app-id=r#"^dev\.zellij\.Zellij$"#
     open-on-workspace "terminal"
 }
 
@@ -153,5 +158,5 @@ hotkey-overlay {
 
 spawn-sh-at-startup "swaybg -m fill -i $HOME/Pictures/wallpapers/nagato.png"
 spawn-at-startup "notifications.sh"
-spawn-at-startup "ghostty"
+spawn-at-startup "zellij" "terminal" "--create" "main"
 spawn-at-startup "brave"
