@@ -7,7 +7,7 @@
     # other apps' files in ~/.config never end up in the repo.
     home.file = {
         ".profile".source = ../dots/.profile;
-        ".zprofile".source = ../dots/.zprofile;
+        ".zshenv".source = ../dots/.zshenv;
         ".config/zsh" = {
             source = ../dots/.config/zsh;
             recursive = true;

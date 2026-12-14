@@ -29,7 +29,7 @@ docs/                  # HOMELAB.md (services, layout, deploy notes), SECRETS.md
 - Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/default.nix`; each user imports it (`home/angel/default.nix` for `angel`, `home/admin/default.nix` for `admin`) and adds only per-user bits (username, `home.stateVersion`, and the workstation-only `low_battery` timer, since the homelab has no battery).
 - Home Manager releases track nixpkgs; both hosts use the single `home-manager` input and the single `nixpkgs` (nixos-unstable) input.
 - **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/default.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
-- On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots`; `dots/.stow-local-ignore` excludes `.zprofile`. Keep configs portable between the two where feasible.
+- On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots` (zsh files: `.zshenv` only sets `ZDOTDIR`, `.profile` holds the shared environment, everything else is in `.config/zsh/`). Keep configs portable between the two where feasible.
 - Rebuild: `sudo nixos-rebuild switch --flake ~/.dotfiles#darkarmy` (no `--impure`: `hosts/workstation/hardware-configuration.nix` is imported from the repo).
 - Nix files use 4-space indentation in `flake.nix` and `hosts/workstation/`; `hosts/homelab/quadlets.nix` uses 2 spaces. Match the file you're editing.
 
