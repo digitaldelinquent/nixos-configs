@@ -5,7 +5,7 @@ Requires=immich-redis.service immich-database.service
 
 [Container]
 ContainerName=immich-server
-Image=ghcr.io/immich-app/immich-server:release
+Image=ghcr.io/immich-app/immich-server:v4
 Network=proxy.network
 AutoUpdate=registry
 EnvironmentFile=/run/secrets/rendered/immich-server.env

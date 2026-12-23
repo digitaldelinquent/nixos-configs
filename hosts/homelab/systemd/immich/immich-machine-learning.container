@@ -3,7 +3,7 @@ Description=immich machine learning
 
 [Container]
 ContainerName=immich-machine-learning
-Image=ghcr.io/immich-app/immich-machine-learning:release
+Image=ghcr.io/immich-app/immich-machine-learning:v4
 Network=proxy.network
 AutoUpdate=registry
 Volume=immich-model-cache.volume:/cache
