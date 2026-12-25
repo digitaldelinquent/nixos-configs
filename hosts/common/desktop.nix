@@ -32,8 +32,6 @@
     environment.systemPackages = with pkgs; [
         niri # Scrollable-tiling Wayland compositor
         dunst # Notification daemon
-        swaybg # Wallpaper setter for wayland
-        swayidle # Idle management daemon for wayland
         xwayland-satellite # Xwayland integration for non-X compositors
         wl-clipboard # CLI clipboard tool for wayland
         brightnessctl # CLI tool to configure brightness of the screen

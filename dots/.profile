@@ -33,5 +33,4 @@ export EDITOR="nvim"
 export TERMINAL="ghostty"
 export BROWSER="brave"
 export READER="mupdf"
-export QT_QPA_PLATFORMTHEME="qt6ct"
 export VBOX_USB=usbfs

@@ -156,7 +156,6 @@ hotkey-overlay {
     skip-at-startup
 }
 
-spawn-sh-at-startup "swaybg -m fill -i $HOME/Pictures/wallpapers/nagato.png"
 spawn-at-startup "notifications.sh"
 spawn-at-startup "zellij" "terminal" "--create" "main"
 spawn-at-startup "brave"
