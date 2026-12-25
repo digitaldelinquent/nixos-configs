@@ -28,10 +28,13 @@ PanelWindow {
         : batteryPercent < 20 ? Theme.red
         : batteryPercent < 40 ? Theme.yellow : Theme.green
 
-    // Low battery: the pill flashes in with a red glow at 15%, then again every 5% lower.
+    // Low battery: only at or below 15% while unplugged does the pill flash in with a red
+    // glow, then again every 5% lower. 0% is UPower's placeholder before it has real values.
     readonly property int lowBatteryPercent: 15
-    readonly property bool batteryLow: hasBattery && UPower.onBattery && batteryPercent <= lowBatteryPercent
+    readonly property bool batteryLow: hasBattery && UPower.onBattery && batteryPercent > 0 && batteryPercent <= lowBatteryPercent
     property int lastWarnedPercent: 101
+    // UPower's values settle for a few seconds after login; warnings wait, then check once.
+    property bool batterySettled: false
 
     onBatteryPercentChanged: checkLowBattery()
     onBatteryLowChanged: {
@@ -40,8 +43,17 @@ PanelWindow {
         checkLowBattery();
     }
 
+    Timer {
+        interval: 10000
+        running: true
+        onTriggered: {
+            bar.batterySettled = true;
+            bar.checkLowBattery();
+        }
+    }
+
     function checkLowBattery() {
-        if (!batteryLow)
+        if (!batterySettled || !batteryLow)
             return;
         if (lastWarnedPercent > lowBatteryPercent || batteryPercent <= lastWarnedPercent - 5) {
             lastWarnedPercent = batteryPercent;
