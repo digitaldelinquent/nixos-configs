@@ -1,6 +1,6 @@
 # Home Manager config shared by every user on every host; per-user bits (username,
 # stateVersion, the laptop battery timer) live in home/<user>/default.nix.
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
     # Dotfiles from ../dots (shared with macOS via stow), linked per directory so
@@ -54,9 +54,11 @@
 
     services.hyprpolkitagent.enable = true;
 
+    # Dunst reads the repo dunstrc linked to ~/.config/dunst above. Without the empty
+    # settings, the module writes its own dunstrc (just an icon_path) over it.
     services.dunst = {
         enable = true;
-        configFile = ../dots/.config/dunst/dunstrc;
+        settings = lib.mkForce { };
     };
 
     services.hyprpaper = {

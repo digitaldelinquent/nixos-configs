@@ -76,12 +76,12 @@ binds {
     Ctrl+Print { screenshot show-pointer=false; }
 
     Mod+i { spawn "sysinfo.sh"; }
-    Mod+l { spawn "hyprlock"; }
+    Mod+l { spawn "loginctl" "lock-session"; }
     Ctrl+l { quit; }
 }
 
 switch-events {
-    lid-close { spawn "hyprlock"; }
+    lid-close { spawn "loginctl" "lock-session"; }
 }
 
 layout {
