@@ -37,6 +37,10 @@
             source = ../dots/.config/dunst;
             recursive = true;
         };
+        ".config/quickshell" = {
+            source = ../dots/.config/quickshell;
+            recursive = true;
+        };
         ".config/hypr" = {
             source = ../dots/.config/hypr;
             recursive = true;
@@ -142,6 +146,7 @@
         brave # wow does firefox still have issues on linux... ironically
         localsend # Share files across devices
         nemo # File manager
+        quickshell # QML desktop shell: the top-right bar and the app launcher
 
         # Theme and appearance
         gnome-themes-extra # Additional GTK themes

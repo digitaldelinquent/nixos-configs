@@ -26,13 +26,6 @@
         };
     };
 
-    hardware = {
-        bluetooth = {
-            enable = true;
-            powerOnBoot = true;
-        };
-    };
-
     programs.nix-ld.enable = true;
 
     users.users = {

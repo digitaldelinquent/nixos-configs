@@ -3,7 +3,14 @@
 { pkgs, ... }:
 
 {
-    hardware.graphics.enable = true;
+    hardware = {
+        graphics.enable = true;
+
+        bluetooth = {
+            enable = true;
+            powerOnBoot = true;
+        };
+    };
 
     # Lets PipeWire use realtime scheduling, which avoids audio crackling under load.
     security.rtkit.enable = true;
@@ -26,6 +33,9 @@
             alsa.support32Bit = true;
             pulse.enable = true;
         };
+
+        # Battery level for the Quickshell bar
+        upower.enable = true;
     };
 
     # Tools the niri config and helper scripts call
@@ -35,7 +45,7 @@
         xwayland-satellite # Xwayland integration for non-X compositors
         wl-clipboard # CLI clipboard tool for wayland
         brightnessctl # CLI tool to configure brightness of the screen
-        wireplumber # PipeWire session manager (wpctl, used by volume.sh)
+        wireplumber # PipeWire session manager (wpctl, used by the niri volume keys)
         playerctl # CLI tool to control media
         wiremix # TUI audio mixer (per-app volume, device selection)
     ];

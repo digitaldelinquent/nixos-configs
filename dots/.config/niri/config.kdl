@@ -33,7 +33,7 @@ binds {
     // Reopens the "main" session (resurrecting it if needed); Shift starts a new one.
     Mod+Return { spawn "zellij" "terminal" "--create" "main"; }
     Mod+Shift+Return { spawn "zellij" "terminal"; }
-    Mod+Space { spawn "ghostty" "--class=launcher.sh" "-e" "launcher.sh"; }
+    Mod+Space { spawn "qs" "ipc" "call" "launcher" "toggle"; }
 
     Mod+q { close-window; }
     Mod+f { fullscreen-window; }
@@ -59,10 +59,11 @@ binds {
     Mod+Alt+Left { move-column-left; }
     Mod+Alt+Right { move-column-right; }
 
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "volume.sh" "raise"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "volume.sh" "lower"; }
-    XF86AudioMute allow-when-locked=true { spawn "volume.sh" "mute"; }
-    XF86AudioMicMute allow-when-locked=true { spawn "volume.sh" "mic-mute"; }
+    // Quickshell shows the level and mute changes (VolumeOsd.qml).
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
 
     XF86AudioPlay allow-when-locked=true { spawn "media.sh" "play-pause"; }
     XF86AudioStop allow-when-locked=true { spawn "media.sh" "stop"; }
@@ -120,24 +121,6 @@ recent-windows {
 }
 
 window-rule {
-    match app-id="^launcher"
-    open-floating true
-    default-column-width { proportion 0.5; }
-    default-window-height { proportion 0.5; }
-    
-    focus-ring {
-        on
-        width 3
-        active-color "#b18ef9"
-    }
-
-    border {
-        off
-    }
-}
-
-
-window-rule {
     open-maximized true
     draw-border-with-background false
 }
@@ -156,5 +139,7 @@ hotkey-overlay {
     skip-at-startup
 }
 
+// The top-right bar and the Mod+Space launcher (~/.config/quickshell)
+spawn-at-startup "quickshell"
 spawn-at-startup "zellij" "terminal" "--create" "main"
 spawn-at-startup "brave"
