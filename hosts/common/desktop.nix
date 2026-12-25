@@ -44,7 +44,7 @@
         dunst # Notification daemon
         xwayland-satellite # Xwayland integration for non-X compositors
         wl-clipboard # CLI clipboard tool for wayland
-        brightnessctl # CLI tool to configure brightness of the screen
+        brightnessctl # Screen brightness, for the niri brightness keys and the Quickshell bar
         wireplumber # PipeWire session manager (wpctl, used by the niri volume keys)
         playerctl # CLI tool to control media
         wiremix # TUI audio mixer (per-app volume, device selection)

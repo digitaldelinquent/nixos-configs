@@ -14,7 +14,7 @@ PanelWindow {
 
     property bool revealed: false
     property bool expanded: false
-    // "", "wifi", "bluetooth", "volume" or "power"
+    // "", "wifi", "bluetooth", "volume", "brightness" or "power"
     property string openPopup: ""
 
     onOpenPopupChanged: if (openPopup === "" && !contentHover.hovered) hideTimer.restart()
@@ -187,6 +187,13 @@ PanelWindow {
                 }
 
                 BarButton {
+                    visible: bar.expanded && Brightness.available
+                    iconName: "sun"
+                    active: bar.openPopup === "brightness"
+                    onClicked: bar.togglePopup("brightness")
+                }
+
+                BarButton {
                     visible: bar.expanded
                     iconName: "power"
                     active: bar.openPopup === "power"
@@ -256,6 +263,7 @@ PanelWindow {
             sourceComponent: bar.openPopup === "wifi" ? wifiPopup
                 : bar.openPopup === "bluetooth" ? bluetoothPopup
                 : bar.openPopup === "volume" ? volumePopup
+                : bar.openPopup === "brightness" ? brightnessPopup
                 : bar.openPopup === "power" ? powerPopup : null
         }
     }
@@ -263,6 +271,7 @@ PanelWindow {
     Component { id: wifiPopup; WifiPopup {} }
     Component { id: bluetoothPopup; BluetoothPopup {} }
     Component { id: volumePopup; VolumePopup {} }
+    Component { id: brightnessPopup; BrightnessPopup {} }
     Component { id: powerPopup; PowerPopup {} }
 
     component Divider: Rectangle {

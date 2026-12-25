@@ -4,15 +4,15 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
-// The on-screen level shown for a moment whenever the speaker volume, speaker mute or mic
-// mute changes, whether from the volume keys, a knob or another app.
+// The on-screen level shown for a moment when the speaker volume, speaker or mic mute, or
+// screen brightness changes: from the keys, a knob or another app.
 Scope {
     id: osd
 
     readonly property var speakers: Pipewire.defaultAudioSink
     readonly property var microphone: Pipewire.defaultAudioSource
-    // "speakers" or "microphone": which node changed last
-    property string shownNode: "speakers"
+    // "speakers", "microphone" or "brightness": what changed last
+    property string shownLevel: "speakers"
     property bool showing: false
     // PipeWire reports a node's first volume and mute values as changes, at login and when
     // the default device switches; those aren't the user changing anything.
@@ -27,10 +27,10 @@ Scope {
         settleTimer.restart();
     }
 
-    function show(nodeName) {
+    function show(levelName) {
         if (!settled)
             return;
-        shownNode = nodeName;
+        shownLevel = levelName;
         showing = true;
         hideTimer.restart();
     }
@@ -48,6 +48,11 @@ Scope {
     Connections {
         target: osd.microphone?.audio ?? null
         function onMutedChanged() { osd.show("microphone"); }
+    }
+
+    Connections {
+        target: Brightness
+        function onChangedByKeys() { osd.show("brightness"); }
     }
 
     Timer {
@@ -68,10 +73,14 @@ Scope {
         PanelWindow {
             id: osdWindow
 
-            readonly property bool showingMic: osd.shownNode === "microphone"
-            readonly property var audio: showingMic ? osd.microphone?.audio : osd.speakers?.audio
+            readonly property bool showingBrightness: osd.shownLevel === "brightness"
+            readonly property bool showingMic: osd.shownLevel === "microphone"
+            readonly property var audio: showingBrightness ? null : showingMic ? osd.microphone?.audio : osd.speakers?.audio
             readonly property bool muted: audio?.muted ?? false
-            readonly property real level: Math.min(1, audio?.volume ?? 0)
+            readonly property real level: showingBrightness ? Brightness.level : Math.min(1, audio?.volume ?? 0)
+            readonly property string iconName: showingBrightness ? "sun"
+                : showingMic ? (muted ? "micMuted" : "mic")
+                : (muted ? "speakerMuted" : "speaker")
 
             anchors.bottom: true
             margins.bottom: 64
@@ -98,9 +107,7 @@ Scope {
                     spacing: 14
 
                     Icon {
-                        name: osdWindow.showingMic
-                            ? (osdWindow.muted ? "micMuted" : "mic")
-                            : (osdWindow.muted ? "speakerMuted" : "speaker")
+                        name: osdWindow.iconName
                         color: osdWindow.muted ? Theme.subtext : Theme.text
                     }
 

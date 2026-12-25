@@ -1,6 +1,6 @@
 import Quickshell
 
-// Quickshell entry point: the bar on every screen, the Mod+Space launcher and the volume OSD.
+// Quickshell entry point: the bar on every screen, the Mod+Space launcher and the volume/brightness OSD.
 ShellRoot {
     Variants {
         model: Quickshell.screens
@@ -12,5 +12,5 @@ ShellRoot {
     }
 
     Launcher {}
-    VolumeOsd {}
+    Osd {}
 }

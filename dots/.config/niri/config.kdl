@@ -70,8 +70,9 @@ binds {
     XF86AudioPrev allow-when-locked=true { spawn "media.sh" "prev"; }
     XF86AudioNext allow-when-locked=true { spawn "media.sh" "next"; }
 
-    XF86MonBrightnessUp { spawn "brightness.sh" "up"; }
-    XF86MonBrightnessDown { spawn "brightness.sh" "down"; }
+    // brightnessctl runs here so the keys work without Quickshell; the IPC call shows the OSD.
+    XF86MonBrightnessUp { spawn-sh "brightnessctl -q -c backlight set 5%+ && qs ipc call brightness changed"; }
+    XF86MonBrightnessDown { spawn-sh "brightnessctl -q -c backlight set 5%- && qs ipc call brightness changed"; }
 
     Print { screenshot-screen show-pointer=false; }
     Ctrl+Print { screenshot show-pointer=false; }

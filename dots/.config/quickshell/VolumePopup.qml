@@ -33,7 +33,7 @@ PopupCard {
 
         VolumeSlider {
             audio: Pipewire.defaultAudioSink?.audio ?? null
-            iconName: "speaker"
+            unmutedIconName: "speaker"
             mutedIconName: "speakerMuted"
         }
     }
@@ -47,7 +47,7 @@ PopupCard {
 
         VolumeSlider {
             audio: Pipewire.defaultAudioSource?.audio ?? null
-            iconName: "mic"
+            unmutedIconName: "mic"
             mutedIconName: "micMuted"
         }
     }
