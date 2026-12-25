@@ -12,6 +12,8 @@
         niri.enable = true;
 
         xwayland.enable = true;
+
+        hyprlock.enable = true;
     };
 
     services = {
@@ -32,7 +34,6 @@
         dunst # Notification daemon
         swaybg # Wallpaper setter for wayland
         swayidle # Idle management daemon for wayland
-        swaylock # Screen locker for wayland
         xwayland-satellite # Xwayland integration for non-X compositors
         wl-clipboard # CLI clipboard tool for wayland
         brightnessctl # CLI tool to configure brightness of the screen

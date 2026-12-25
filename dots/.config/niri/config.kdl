@@ -76,12 +76,12 @@ binds {
     Ctrl+Print { screenshot show-pointer=false; }
 
     Mod+i { spawn "sysinfo.sh"; }
-    Mod+l { spawn-sh "swaylock -i $HOME/Pictures/wallpapers/nagato.png"; }
+    Mod+l { spawn "hyprlock"; }
     Ctrl+l { quit; }
 }
 
 switch-events {
-    lid-close { spawn "sh" "-c" "swaylock -i $HOME/Pictures/wallpapers/nagato.png"; }
+    lid-close { spawn "hyprlock"; }
 }
 
 layout {

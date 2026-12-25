@@ -37,11 +37,11 @@
             source = ../dots/.config/dunst;
             recursive = true;
         };
-        ".config/swaylock" = {
-            source = ../dots/.config/swaylock;
+        ".config/hypr" = {
+            source = ../dots/.config/hypr;
             recursive = true;
         };
-        # Wallpapers live in the repo; the niri/swaylock configs read them from here
+        # Wallpapers live in the repo; the niri/hyprlock configs read them from here
         "Pictures/wallpapers" = {
             source = ../wallpapers;
             recursive = true;

@@ -86,6 +86,10 @@
         fprintd.enable = true;
     };
 
+    # Hyprlock reads the fingerprint from fprintd itself; the PAM module would
+    # make its password prompt wait for the sensor first.
+    security.pam.services.hyprlock.fprintAuth = false;
+
     virtualisation.docker.enable = true;
 
     # Release this machine was installed with; it pins stateful data layouts, so

@@ -15,9 +15,9 @@ home/default.nix       # shared Home Manager module used by both hosts (shell, C
 home/angel/            # Home Manager user config for angel on the workstation (imports ../default.nix)
 home/admin/            # Home Manager user config for admin on the homelab (imports ../default.nix)
 dots/                  # dotfiles shared by NixOS (via Home Manager) and macOS (via GNU stow)
-  .config/{nvim,zsh,tmux,zellij,ghostty,niri,dunst,swaylock,starship.toml}
+  .config/{nvim,zsh,tmux,zellij,ghostty,niri,dunst,hypr,starship.toml}
   .local/bin/*.sh      # helper scripts bound from niri (volume, brightness, media, launcher, sysinfo, notifications, low_battery)
-wallpapers/            # deployed to ~/Pictures/wallpapers by Home Manager; niri/swaylock read them from there
+wallpapers/            # deployed to ~/Pictures/wallpapers by Home Manager; niri/hyprlock read them from there
 Brewfile               # macOS/Homebrew CLI tooling
 README.md              # the only README: repo description, layout and quickstarts; everything else goes in docs/
 docs/                  # HOMELAB.md (services, layout, deploy notes), SECRETS.md, RESTORE.md
