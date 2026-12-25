@@ -14,7 +14,7 @@ PanelWindow {
 
     property bool revealed: false
     property bool expanded: false
-    // "", "wifi", "bluetooth", "volume", "brightness" or "power"
+    // "", "wifi", "bluetooth", "volume", "brightness", "media" or "power"
     property string openPopup: ""
 
     onOpenPopupChanged: if (openPopup === "" && !contentHover.hovered) hideTimer.restart()
@@ -260,6 +260,13 @@ PanelWindow {
                 }
 
                 BarButton {
+                    visible: bar.expanded && Media.activePlayer !== null
+                    iconName: Media.activePlayer?.isPlaying ? "pause" : "music"
+                    active: bar.openPopup === "media"
+                    onClicked: bar.togglePopup("media")
+                }
+
+                BarButton {
                     visible: bar.expanded
                     iconName: "power"
                     active: bar.openPopup === "power"
@@ -330,6 +337,7 @@ PanelWindow {
                 : bar.openPopup === "bluetooth" ? bluetoothPopup
                 : bar.openPopup === "volume" ? volumePopup
                 : bar.openPopup === "brightness" ? brightnessPopup
+                : bar.openPopup === "media" ? mediaPopup
                 : bar.openPopup === "power" ? powerPopup : null
         }
     }
@@ -338,6 +346,7 @@ PanelWindow {
     Component { id: bluetoothPopup; BluetoothPopup {} }
     Component { id: volumePopup; VolumePopup {} }
     Component { id: brightnessPopup; BrightnessPopup {} }
+    Component { id: mediaPopup; MediaCard { player: Media.activePlayer } }
     Component { id: powerPopup; PowerPopup {} }
 
     component Divider: Rectangle {

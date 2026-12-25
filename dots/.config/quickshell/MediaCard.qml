@@ -1,15 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.Mpris
 
-// What's playing, shown in the notification stack when a media key is pressed: the album
-// art, title and artist, and previous / play-pause / next buttons.
+// What's playing: the album art, title and artist, and previous / play-pause / next buttons.
+// It is the pill's media popup and joins the notification stack when a media key is pressed.
 Rectangle {
     id: card
 
     property var player
 
-    width: parent ? parent.width : 360
+    implicitWidth: 360
     implicitHeight: 84
     radius: 12
     // 0.9 opacity, the same as the pill and the Zellij terminal window

@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 
-// Wi-Fi on/off, nearby networks (a password field for new secured ones) and VPN status.
+// Wi-Fi on/off, nearby networks (a password field for new secured ones, Forget for saved
+// ones) and VPN status.
 PopupCard {
     id: popup
 
@@ -105,7 +106,9 @@ PopupCard {
                     title: networkEntry.modelData.name
                     subtitle: networkEntry.modelData.stateChanging ? "Connecting…"
                         : networkEntry.modelData.known ? "Saved" : ""
+                    actionText: networkEntry.modelData.known ? "Forget" : ""
                     onClicked: popup.connectTo(networkEntry.modelData)
+                    onActionClicked: networkEntry.modelData.forget()
 
                     SignalBars { bars: popup.signalBars(networkEntry.modelData) }
                 }
@@ -178,11 +181,6 @@ PopupCard {
                 mullvadRecheck.restart();
             }
         }
-    }
-
-    OutlineButton {
-        text: "Network settings"
-        onClicked: Quickshell.execDetached(["ghostty", "-e", "nmtui"])
     }
 
     Process {

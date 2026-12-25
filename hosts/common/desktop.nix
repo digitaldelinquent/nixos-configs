@@ -47,7 +47,6 @@
         brightnessctl # Screen brightness, for the niri brightness keys and the Quickshell bar
         wireplumber # PipeWire session manager (wpctl, used by the niri volume keys)
         playerctl # CLI tool to control media
-        wiremix # TUI audio mixer (per-app volume, device selection)
     ];
 
     fonts.packages = with pkgs; [

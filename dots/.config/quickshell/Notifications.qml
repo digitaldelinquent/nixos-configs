@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Mpris
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
 
@@ -13,8 +12,6 @@ Scope {
 
     readonly property int maximumShown: 5
     readonly property var newestFirst: server.trackedNotifications.values.slice().reverse().slice(0, maximumShown)
-    // The player the media keys most likely control: whichever is playing, else the first.
-    readonly property var mediaPlayer: Mpris.players.values.find(player => player.isPlaying) ?? Mpris.players.values[0] ?? null
     property bool showingMedia: false
 
     NotificationServer {
@@ -42,7 +39,7 @@ Scope {
     }
 
     PanelWindow {
-        visible: notifications.newestFirst.length > 0 || (notifications.showingMedia && notifications.mediaPlayer !== null)
+        visible: notifications.newestFirst.length > 0 || (notifications.showingMedia && Media.activePlayer !== null)
         anchors.top: true
         anchors.right: true
         margins.top: 48
@@ -62,8 +59,8 @@ Scope {
             spacing: 8
 
             MediaCard {
-                visible: notifications.showingMedia && notifications.mediaPlayer !== null
-                player: notifications.mediaPlayer
+                visible: notifications.showingMedia && Media.activePlayer !== null
+                player: Media.activePlayer
 
                 HoverHandler { id: mediaHover }
             }

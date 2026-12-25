@@ -49,7 +49,6 @@
         killall # An easier to use kill command
         man-db # Manual pages
         man-pages # Additional manual pages
-        bluetui # Bluetooth TUI manager
 
         # Networking
         openssh # SSH client and server
