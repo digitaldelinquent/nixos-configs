@@ -285,6 +285,9 @@ ui {
 
 show_startup_tips false
 
+// The Zellij terminal doesn't pass OSC 52 copies on to the desktop clipboard; the script
+// picks wl-copy or pbcopy, so this still works on macOS.
+copy_command "clipboard-copy.sh"
 
 // The Zellij terminal window (`zellij terminal`), matching the old Ghostty setup.
 // Colors follow the theme above. Blur isn't set: it's ignored on niri.
