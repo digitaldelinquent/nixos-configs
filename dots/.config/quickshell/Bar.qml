@@ -27,8 +27,36 @@ PanelWindow {
         : batteryPercent < 20 ? Theme.red
         : batteryPercent < 40 ? Theme.yellow : Theme.green
 
+    // Low battery: the pill flashes in with a red glow at 15%, then again every 5% lower.
+    readonly property int lowBatteryPercent: 15
+    readonly property bool batteryLow: hasBattery && !charging && batteryPercent <= lowBatteryPercent
+    property int lastWarnedPercent: 101
+
+    onBatteryPercentChanged: {
+        if (!batteryLow)
+            return;
+        if (lastWarnedPercent > lowBatteryPercent || batteryPercent <= lastWarnedPercent - 5) {
+            lastWarnedPercent = batteryPercent;
+            warnLowBattery();
+        }
+    }
+    onChargingChanged: if (charging) lastWarnedPercent = 101
+
+    function warnLowBattery() {
+        revealed = true;
+        lowBatteryGlow.restart();
+        lowBatteryHideTimer.restart();
+    }
+
     function togglePopup(name) {
         openPopup = openPopup === name ? "" : name;
+    }
+
+    // A low battery warning goes away by itself unless the mouse is on the pill.
+    Timer {
+        id: lowBatteryHideTimer
+        interval: 5000
+        onTriggered: if (!contentHover.hovered && bar.openPopup === "") bar.hide()
     }
 
     function hide() {
@@ -148,8 +176,27 @@ PanelWindow {
             radius: 16
             // 0.9 opacity, the same as the Zellij terminal window
             color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.9)
-            border.color: Theme.surface0
+            border.color: bar.batteryLow ? Theme.red : Theme.surface0
             border.width: 1
+
+            Rectangle {
+                id: glowRing
+                anchors.fill: parent
+                anchors.margins: -4
+                z: -1
+                radius: parent.radius + 4
+                color: "transparent"
+                border.color: Theme.red
+                border.width: 3
+                opacity: 0
+
+                SequentialAnimation {
+                    id: lowBatteryGlow
+                    loops: 3
+                    NumberAnimation { target: glowRing; property: "opacity"; to: 1; duration: 300 }
+                    NumberAnimation { target: glowRing; property: "opacity"; to: 0; duration: 500 }
+                }
+            }
 
             RowLayout {
                 id: pillRow

@@ -1,5 +1,5 @@
 # System side of the niri session shared by every host; the user side (niri,
-# ghostty, dunst, ...) is in home/default.nix and the login screen in ./sddm.nix.
+# ghostty, quickshell, ...) is in home/default.nix and the login screen in ./sddm.nix.
 { pkgs, ... }:
 
 {
@@ -41,7 +41,7 @@
     # Tools the niri config and helper scripts call
     environment.systemPackages = with pkgs; [
         niri # Scrollable-tiling Wayland compositor
-        dunst # Notification daemon
+        libnotify # notify-send, for notifications from scripts; Quickshell shows them
         xwayland-satellite # Xwayland integration for non-X compositors
         wl-clipboard # CLI clipboard tool for wayland
         brightnessctl # Screen brightness, for the niri brightness keys and the Quickshell bar

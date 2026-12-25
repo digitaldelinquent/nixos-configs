@@ -301,7 +301,7 @@ terminal {
     window_decorations false
 }
 
-// niri has no bar to show a tray icon in; notifications still go to dunst.
+// niri has no tray to show an icon in; notifications still go to Quickshell.
 attention {
     tray_icon false
 }

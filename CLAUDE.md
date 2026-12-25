@@ -15,8 +15,8 @@ home/default.nix       # shared Home Manager module used by both hosts (shell, C
 home/angel/            # Home Manager user config for angel on the workstation (imports ../default.nix)
 home/admin/            # Home Manager user config for admin on the homelab (imports ../default.nix)
 dots/                  # dotfiles shared by NixOS (via Home Manager) and macOS (via GNU stow)
-  .config/{nvim,zsh,tmux,zellij,ghostty,niri,dunst,hypr,quickshell,starship.toml}
-  .local/bin/*.sh      # helper scripts bound from niri (media, low_battery), plus zellij's clipboard-copy
+  .config/{nvim,zsh,tmux,zellij,ghostty,niri,hypr,quickshell,starship.toml}
+  .local/bin/*.sh      # helper scripts (clipboard-copy, zellij's copy_command)
 wallpapers/            # deployed to ~/Pictures/wallpapers by Home Manager; niri/hyprlock read them from there
 Brewfile               # macOS/Homebrew CLI tooling
 README.md              # the only README: repo description, layout and quickstarts; everything else goes in docs/
@@ -26,7 +26,7 @@ docs/                  # HOMELAB.md (services, layout, deploy notes), SECRETS.md
 ## Workstation (`darkarmy`)
 
 - Niri (Wayland) + Ghostty (from the `ghostty` flake input, added in the flake module) + Zellij/tmux + Neovim (lazy.nvim, `dots/.config/nvim/lua/{config,plugins}`) + zsh (vi mode, XDG-style paths) + starship.
-- Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/default.nix`; each user imports it (`home/angel/default.nix` for `angel`, `home/admin/default.nix` for `admin`) and adds only per-user bits (username, `home.stateVersion`, and the workstation-only `low_battery` timer, since the homelab has no battery).
+- Home Manager is used as a NixOS module (`useGlobalPkgs`, `useUserPackages`) on **both** hosts, which run the same shell, CLI and desktop setup. All shared config lives in `home/default.nix`; each user imports it (`home/angel/default.nix` for `angel`, `home/admin/default.nix` for `admin`) and adds only per-user bits (username and `home.stateVersion`).
 - Home Manager releases track nixpkgs; both hosts use the single `home-manager` input and the single `nixpkgs` (nixos-unstable) input.
 - **Adding/removing a dotfile directory on NixOS requires an entry in the `home.file` block of `home/default.nix`**; files in `dots/` are symlinked from the nix store (read-only), so edit in the repo and rebuild rather than editing `~/.config/...`.
 - On macOS the same `dots/` tree is symlinked with `stow -R --adopt dots` (zsh files: `.zshenv` only sets `ZDOTDIR`, `.profile` holds the shared environment, everything else is in `.config/zsh/`). Keep configs portable between the two where feasible.
@@ -57,7 +57,7 @@ Single NixOS host (`homelab` flake output) on the same nixos-unstable `nixpkgs` 
 
 ## Code style
 
-Applies to every file in the repo: Nix modules, the shell scripts in `dots/.local/bin/`, the Neovim Lua config, the dotfile configs (zsh, tmux, zellij, niri, dunst, ...), the Quadlet units and the Brewfile.
+Applies to every file in the repo: Nix modules, the shell scripts in `dots/.local/bin/`, the Neovim Lua config, the dotfile configs (zsh, tmux, zellij, niri, quickshell, ...), the Quadlet units and the Brewfile.
 
 - Only add an abstraction (a new module, helper function, `let` binding) when it is likely to be reused or keeps two hosts in sync. No abstraction for its own sake, such as a module imported by only one host that isn't useful anywhere else.
 - Code should document itself. Prefer longer, descriptive names over comments; avoid large comment blocks (keep headers to 2-3 lines and put longer explanations in `docs/`). A short comment is still worth it for the non-obvious *why* (e.g. why a udev rules file is `70-*` rather than `extraRules`).

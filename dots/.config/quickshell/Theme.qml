@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Catppuccin Macchiato, matching dunst, hyprlock and zellij; mauve is hyprlock's accent.
+// Catppuccin Macchiato, matching hyprlock and zellij; mauve is hyprlock's accent.
 Singleton {
     readonly property color crust: "#181926"
     readonly property color mantle: "#1e2030"

@@ -65,10 +65,11 @@ binds {
     XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
     XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
 
-    XF86AudioPlay allow-when-locked=true { spawn "media.sh" "play-pause"; }
-    XF86AudioStop allow-when-locked=true { spawn "media.sh" "stop"; }
-    XF86AudioPrev allow-when-locked=true { spawn "media.sh" "prev"; }
-    XF86AudioNext allow-when-locked=true { spawn "media.sh" "next"; }
+    // playerctl runs here so the keys work without Quickshell; the IPC call shows the media card.
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause; qs ipc call media changed"; }
+    XF86AudioStop allow-when-locked=true { spawn-sh "playerctl stop; qs ipc call media changed"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous; qs ipc call media changed"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next; qs ipc call media changed"; }
 
     // brightnessctl runs here so the keys work without Quickshell; the IPC call shows the OSD.
     XF86MonBrightnessUp { spawn-sh "brightnessctl -q -c backlight set 5%+ && qs ipc call brightness changed"; }

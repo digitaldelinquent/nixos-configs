@@ -1,6 +1,6 @@
 # Home Manager config shared by every user on every host; per-user bits (username,
 # stateVersion, the laptop battery timer) live in home/<user>/default.nix.
-{ config, lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
     # Dotfiles from ../dots (shared with macOS via stow), linked per directory so
@@ -33,10 +33,6 @@
             source = ../dots/.config/niri;
             recursive = true;
         };
-        ".config/dunst" = {
-            source = ../dots/.config/dunst;
-            recursive = true;
-        };
         ".config/quickshell" = {
             source = ../dots/.config/quickshell;
             recursive = true;
@@ -58,13 +54,6 @@
 
     services.hyprpolkitagent.enable = true;
 
-    # Dunst reads the repo dunstrc linked to ~/.config/dunst above. Without the empty
-    # settings, the module writes its own dunstrc (just an icon_path) over it.
-    services.dunst = {
-        enable = true;
-        settings = lib.mkForce { };
-    };
-
     services.hyprpaper = {
         enable = true;
         settings.wallpaper = [
@@ -82,8 +71,7 @@
             general = {
                 lock_cmd = "${pkgs.procps}/bin/pidof hyprlock || ${pkgs.hyprlock}/bin/hyprlock";
                 before_sleep_cmd = "${pkgs.systemd}/bin/loginctl lock-session";
-                # dunst leaves a stale window behind after suspend; a restart clears it
-                after_sleep_cmd = "${pkgs.niri}/bin/niri msg action power-on-monitors; ${pkgs.systemd}/bin/systemctl --user restart dunst.service";
+                after_sleep_cmd = "${pkgs.niri}/bin/niri msg action power-on-monitors";
             };
             listener = [
                 {
