@@ -76,7 +76,7 @@ binds {
     Print { screenshot-screen show-pointer=false; }
     Ctrl+Print { screenshot show-pointer=false; }
 
-    Mod+i { spawn "sysinfo.sh"; }
+    Mod+i { spawn "qs" "ipc" "call" "bar" "toggle"; }
     Mod+l { spawn "loginctl" "lock-session"; }
     Ctrl+l { quit; }
 }

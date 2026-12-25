@@ -6,14 +6,18 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 
-// A thin bar across the top of a screen and the popup its icons open. Collapsed its right
-// end shows the time and battery; clicking the time adds the date and the popup icons.
+// A pill in a screen's top-right hot corner and the popup its icons open. Pushing the mouse
+// into the corner and clicking slides it in; it hides once the mouse leaves and no popup is open.
+// It shows the time and battery; clicking those adds the date and the popup icons.
 PanelWindow {
     id: bar
 
+    property bool revealed: false
     property bool expanded: false
     // "", "wifi", "bluetooth", "volume" or "power"
     property string openPopup: ""
+
+    onOpenPopupChanged: if (openPopup === "" && !contentHover.hovered) hideTimer.restart()
 
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery !== null && battery.isLaptopBattery
@@ -27,22 +31,67 @@ PanelWindow {
         openPopup = openPopup === name ? "" : name;
     }
 
-    // Flush with the screen edges, and windows start right below it. Only the strip's height
-    // is reserved, so an open popup still overlaps the window under it.
+    // Overlaps windows instead of reserving space, since it is hidden most of the time.
     anchors.top: true
-    anchors.left: true
     anchors.right: true
-    exclusiveZone: strip.implicitHeight
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell-bar"
     WlrLayershell.keyboardFocus: popupLoader.item?.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     color: "transparent"
-    implicitHeight: strip.implicitHeight + (popupLoader.item ? 8 + popupLoader.item.implicitHeight : 0)
-    // Only the strip and the popup take clicks; the space beside the popup passes them through.
+    implicitWidth: Math.max(pill.implicitWidth, popupLoader.item?.implicitWidth ?? 0) + 16
+    implicitHeight: 8 + pill.implicitHeight + (popupLoader.item ? 8 + popupLoader.item.implicitHeight : 0) + 8
+    // While hidden only the corner takes the mouse; everything else reaches the window below.
     mask: Region {
-        item: strip
-        Region { item: popupLoader }
+        item: hotCorner
+        Region { item: bar.revealed ? content : null }
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 600
+        onTriggered: {
+            bar.revealed = false;
+            bar.expanded = false;
+        }
+    }
+
+    // Mod+i opens the pill already expanded and keeps it up until pressed again (or until
+    // the mouse passes over it and leaves).
+    Connections {
+        target: BarShortcut
+
+        function onToggleRequested() {
+            hideTimer.stop();
+            if (bar.revealed) {
+                bar.openPopup = "";
+                bar.revealed = false;
+                bar.expanded = false;
+            } else {
+                bar.expanded = true;
+                bar.revealed = true;
+            }
+        }
+    }
+
+    // A click in the very corner opens the pill. Click, not hover, so reaching for something
+    // in a window's top-right corner doesn't pop it open by accident.
+    Item {
+        id: hotCorner
+        anchors.top: parent.top
+        anchors.right: parent.right
+        width: 8
+        height: 8
+        z: 1
+
+        MouseArea {
+            anchors.fill: parent
+            onPressed: {
+                hideTimer.stop();
+                bar.revealed = true;
+            }
+        }
     }
 
     SystemClock {
@@ -55,123 +104,142 @@ PanelWindow {
         objects: [Pipewire.defaultAudioSink]
     }
 
-    Rectangle {
-        id: strip
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        implicitHeight: 32
-        // 0.9 opacity, the same as the Zellij terminal window
-        color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.9)
+    // Holds the pill and popup, so hovering either one counts as staying on the bar.
+    Item {
+        id: content
+        anchors.fill: parent
 
-        RowLayout {
-            id: stripRow
-            anchors.verticalCenter: parent.verticalCenter
+        HoverHandler {
+            id: contentHover
+            onHoveredChanged: {
+                if (hovered)
+                    hideTimer.stop();
+                else if (bar.openPopup === "")
+                    hideTimer.restart();
+            }
+        }
+
+        Rectangle {
+            id: pill
             anchors.right: parent.right
-            anchors.rightMargin: 6
-            spacing: 0
+            anchors.rightMargin: 8
+            y: bar.revealed ? 8 : -height - 8
+            Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            implicitWidth: pillRow.implicitWidth + 8
+            implicitHeight: 32
+            radius: 16
+            // 0.9 opacity, the same as the Zellij terminal window
+            color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.9)
+            border.color: Theme.surface0
+            border.width: 1
 
-            Label {
-                visible: bar.expanded
-                leftPadding: 12
-                rightPadding: 8
-                text: Qt.formatDateTime(clock.date, "ddd, MMM d")
-            }
+            RowLayout {
+                id: pillRow
+                anchors.centerIn: parent
+                spacing: 0
 
-            Divider { visible: bar.expanded }
+                Label {
+                    visible: bar.expanded
+                    leftPadding: 12
+                    rightPadding: 8
+                    text: Qt.formatDateTime(clock.date, "ddd, MMM d")
+                }
 
-            BarButton {
-                visible: bar.expanded
-                iconName: "wifi"
-                active: bar.openPopup === "wifi"
-                onClicked: bar.togglePopup("wifi")
-            }
+                Divider { visible: bar.expanded }
 
-            BarButton {
-                visible: bar.expanded && Bluetooth.defaultAdapter !== null
-                iconName: "bluetooth"
-                active: bar.openPopup === "bluetooth"
-                onClicked: bar.togglePopup("bluetooth")
-            }
+                BarButton {
+                    visible: bar.expanded
+                    iconName: "wifi"
+                    active: bar.openPopup === "wifi"
+                    onClicked: bar.togglePopup("wifi")
+                }
 
-            BarButton {
-                visible: bar.expanded
-                iconName: Pipewire.defaultAudioSink?.audio?.muted ? "speakerMuted" : "speaker"
-                active: bar.openPopup === "volume"
-                onClicked: bar.togglePopup("volume")
-            }
+                BarButton {
+                    visible: bar.expanded && Bluetooth.defaultAdapter !== null
+                    iconName: "bluetooth"
+                    active: bar.openPopup === "bluetooth"
+                    onClicked: bar.togglePopup("bluetooth")
+                }
 
-            BarButton {
-                visible: bar.expanded
-                iconName: "power"
-                active: bar.openPopup === "power"
-                onClicked: bar.togglePopup("power")
-            }
+                BarButton {
+                    visible: bar.expanded
+                    iconName: Pipewire.defaultAudioSink?.audio?.muted ? "speakerMuted" : "speaker"
+                    active: bar.openPopup === "volume"
+                    onClicked: bar.togglePopup("volume")
+                }
 
-            Divider { visible: bar.expanded }
+                BarButton {
+                    visible: bar.expanded
+                    iconName: "power"
+                    active: bar.openPopup === "power"
+                    onClicked: bar.togglePopup("power")
+                }
 
-            // Time and battery; clicking them shows or hides the date and icons.
-            Rectangle {
-                implicitWidth: timeAndBattery.implicitWidth + 24
-                implicitHeight: 26
-                radius: 13
-                color: toggleMouse.containsMouse ? Theme.surface0 : "transparent"
+                Divider { visible: bar.expanded }
 
-                Row {
-                    id: timeAndBattery
-                    anchors.centerIn: parent
-                    spacing: 10
-
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Qt.formatDateTime(clock.date, "h:mm AP")
-                        font.weight: Font.DemiBold
-                    }
+                // Time and battery; clicking them shows or hides the date and icons.
+                Rectangle {
+                    implicitWidth: timeAndBattery.implicitWidth + 24
+                    implicitHeight: 26
+                    radius: 13
+                    color: toggleMouse.containsMouse ? Theme.surface0 : "transparent"
 
                     Row {
-                        visible: bar.hasBattery
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 5
-
-                        BatteryIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            percent: bar.batteryPercent
-                            fillColor: bar.batteryColor
-                        }
+                        id: timeAndBattery
+                        anchors.centerIn: parent
+                        spacing: 10
 
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: bar.batteryPercent + "%"
-                            color: bar.batteryColor
+                            text: Qt.formatDateTime(clock.date, "h:mm AP")
+                            font.weight: Font.DemiBold
+                        }
+
+                        Row {
+                            visible: bar.hasBattery
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 5
+
+                            BatteryIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                percent: bar.batteryPercent
+                                fillColor: bar.batteryColor
+                            }
+
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: bar.batteryPercent + "%"
+                                color: bar.batteryColor
+                            }
                         }
                     }
-                }
 
-                MouseArea {
-                    id: toggleMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        bar.expanded = !bar.expanded;
-                        bar.openPopup = "";
+                    MouseArea {
+                        id: toggleMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            bar.expanded = !bar.expanded;
+                            bar.openPopup = "";
+                        }
                     }
                 }
             }
         }
-    }
 
-    Loader {
-        id: popupLoader
-        anchors.top: strip.bottom
-        anchors.topMargin: 8
-        anchors.right: parent.right
-        anchors.rightMargin: 8
-        active: bar.openPopup !== ""
-        sourceComponent: bar.openPopup === "wifi" ? wifiPopup
-            : bar.openPopup === "bluetooth" ? bluetoothPopup
-            : bar.openPopup === "volume" ? volumePopup
-            : bar.openPopup === "power" ? powerPopup : null
+        Loader {
+            id: popupLoader
+            anchors.top: pill.bottom
+            anchors.topMargin: 8
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            active: bar.openPopup !== ""
+            sourceComponent: bar.openPopup === "wifi" ? wifiPopup
+                : bar.openPopup === "bluetooth" ? bluetoothPopup
+                : bar.openPopup === "volume" ? volumePopup
+                : bar.openPopup === "power" ? powerPopup : null
+        }
     }
 
     Component { id: wifiPopup; WifiPopup {} }
