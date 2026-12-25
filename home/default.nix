@@ -163,6 +163,16 @@
         home-manager.enable = true;
     };
 
+    # The cursor theme for GTK, Qt and X11 apps (Steam); niri's config names it too.
+    home.pointerCursor = {
+        enable = true;
+        package = pkgs.catppuccin-cursors.macchiatoLavender;
+        name = "catppuccin-macchiato-lavender-cursors";
+        size = 24;
+        gtk.enable = true;
+        x11.enable = true;
+    };
+
     # Force modern GTK4/Libadwaita apps to prefer dark mode
     dconf.settings = {
         "org/gnome/desktop/interface" = {

@@ -20,6 +20,12 @@ input {
     }
 }
 
+// Installed by home.pointerCursor in home/default.nix; niri passes it on to the apps it starts.
+cursor {
+    xcursor-theme "catppuccin-macchiato-lavender-cursors"
+    xcursor-size 24
+}
+
 gestures {
     hot-corners {
         off
