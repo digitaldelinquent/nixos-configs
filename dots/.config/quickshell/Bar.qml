@@ -20,7 +20,8 @@ PanelWindow {
     onOpenPopupChanged: if (openPopup === "" && !contentHover.hovered) hideTimer.restart()
 
     readonly property var battery: UPower.displayDevice
-    readonly property bool hasBattery: battery !== null && battery.isLaptopBattery
+    // Not until UPower is ready: at startup it briefly reports 0%, which would read as low.
+    readonly property bool hasBattery: battery !== null && battery.ready && battery.isLaptopBattery
     readonly property int batteryPercent: hasBattery ? Math.round(battery.percentage <= 1 ? battery.percentage * 100 : battery.percentage) : 0
     readonly property bool charging: hasBattery && battery.state === UPowerDeviceState.Charging
     readonly property color batteryColor: charging ? Theme.green
@@ -29,10 +30,17 @@ PanelWindow {
 
     // Low battery: the pill flashes in with a red glow at 15%, then again every 5% lower.
     readonly property int lowBatteryPercent: 15
-    readonly property bool batteryLow: hasBattery && !charging && batteryPercent <= lowBatteryPercent
+    readonly property bool batteryLow: hasBattery && UPower.onBattery && batteryPercent <= lowBatteryPercent
     property int lastWarnedPercent: 101
 
-    onBatteryPercentChanged: {
+    onBatteryPercentChanged: checkLowBattery()
+    onBatteryLowChanged: {
+        if (!batteryLow)
+            lastWarnedPercent = 101;
+        checkLowBattery();
+    }
+
+    function checkLowBattery() {
         if (!batteryLow)
             return;
         if (lastWarnedPercent > lowBatteryPercent || batteryPercent <= lastWarnedPercent - 5) {
@@ -40,7 +48,6 @@ PanelWindow {
             warnLowBattery();
         }
     }
-    onChargingChanged: if (charging) lastWarnedPercent = 101
 
     function warnLowBattery() {
         revealed = true;
