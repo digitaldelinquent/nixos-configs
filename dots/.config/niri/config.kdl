@@ -156,6 +156,5 @@ hotkey-overlay {
     skip-at-startup
 }
 
-spawn-at-startup "notifications.sh"
 spawn-at-startup "zellij" "terminal" "--create" "main"
 spawn-at-startup "brave"

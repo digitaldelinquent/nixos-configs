@@ -54,6 +54,11 @@
 
     services.hyprpolkitagent.enable = true;
 
+    services.dunst = {
+        enable = true;
+        configFile = ../dots/.config/dunst/dunstrc;
+    };
+
     services.hyprpaper = {
         enable = true;
         settings.wallpaper = [
@@ -71,7 +76,8 @@
             general = {
                 lock_cmd = "${pkgs.procps}/bin/pidof hyprlock || ${pkgs.hyprlock}/bin/hyprlock";
                 before_sleep_cmd = "${pkgs.systemd}/bin/loginctl lock-session";
-                after_sleep_cmd = "${pkgs.niri}/bin/niri msg action power-on-monitors";
+                # dunst leaves a stale window behind after suspend; a restart clears it
+                after_sleep_cmd = "${pkgs.niri}/bin/niri msg action power-on-monitors; ${pkgs.systemd}/bin/systemctl --user restart dunst.service";
             };
             listener = [
                 {
