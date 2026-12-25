@@ -14,8 +14,22 @@ Scope {
     // "speakers" or "microphone": which node changed last
     property string shownNode: "speakers"
     property bool showing: false
+    // PipeWire reports a node's first volume and mute values as changes, at login and when
+    // the default device switches; those aren't the user changing anything.
+    property bool settled: false
+
+    onSpeakersChanged: unsettle()
+    onMicrophoneChanged: unsettle()
+    Component.onCompleted: unsettle()
+
+    function unsettle() {
+        settled = false;
+        settleTimer.restart();
+    }
 
     function show(nodeName) {
+        if (!settled)
+            return;
         shownNode = nodeName;
         showing = true;
         hideTimer.restart();
@@ -34,6 +48,12 @@ Scope {
     Connections {
         target: osd.microphone?.audio ?? null
         function onMutedChanged() { osd.show("microphone"); }
+    }
+
+    Timer {
+        id: settleTimer
+        interval: 2000
+        onTriggered: osd.settled = true
     }
 
     Timer {

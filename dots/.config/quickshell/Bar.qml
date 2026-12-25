@@ -6,8 +6,8 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 
-// A pill in a screen's top-right hot corner and the popup its icons open. Pushing the mouse
-// into the corner and clicking slides it in; it hides once the mouse leaves and no popup is open.
+// A pill in a screen's top-right hot corner and the popup its icons open. Clicking the corner
+// slides it in; it hides once the mouse leaves with no popup open, or on a click anywhere else.
 // It shows the time and battery; clicking those adds the date and the popup icons.
 PanelWindow {
     id: bar
@@ -31,21 +31,34 @@ PanelWindow {
         openPopup = openPopup === name ? "" : name;
     }
 
-    // Overlaps windows instead of reserving space, since it is hidden most of the time.
+    function hide() {
+        hideTimer.stop();
+        openPopup = "";
+        revealed = false;
+        expanded = false;
+    }
+
+    // Hidden, the window is just the click corner. Shown, it covers the whole screen so a
+    // click outside the pill can close it (a layer surface never sees clicks outside itself).
+    // It overlaps windows rather than reserving space either way.
     anchors.top: true
     anchors.right: true
+    anchors.left: revealed
+    anchors.bottom: revealed
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: WlrLayer.Top
+    // Overlay, not Top: niri draws fullscreen windows (games) above the Top layer.
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-bar"
     WlrLayershell.keyboardFocus: popupLoader.item?.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     color: "transparent"
-    implicitWidth: Math.max(pill.implicitWidth, popupLoader.item?.implicitWidth ?? 0) + 16
-    implicitHeight: 8 + pill.implicitHeight + (popupLoader.item ? 8 + popupLoader.item.implicitHeight : 0) + 8
-    // While hidden only the corner takes the mouse; everything else reaches the window below.
-    mask: Region {
-        item: hotCorner
-        Region { item: bar.revealed ? content : null }
+    implicitWidth: hotCorner.width
+    implicitHeight: hotCorner.height
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: bar.revealed
+        onPressed: bar.hide()
     }
 
     Timer {
@@ -65,9 +78,7 @@ PanelWindow {
         function onToggleRequested() {
             hideTimer.stop();
             if (bar.revealed) {
-                bar.openPopup = "";
-                bar.revealed = false;
-                bar.expanded = false;
+                bar.hide();
             } else {
                 bar.expanded = true;
                 bar.revealed = true;
@@ -107,7 +118,14 @@ PanelWindow {
     // Holds the pill and popup, so hovering either one counts as staying on the bar.
     Item {
         id: content
-        anchors.fill: parent
+        visible: bar.revealed
+        anchors.top: parent.top
+        anchors.right: parent.right
+        width: Math.max(pill.implicitWidth, popupLoader.item?.implicitWidth ?? 0) + 16
+        height: 8 + pill.implicitHeight + (popupLoader.item ? 8 + popupLoader.item.implicitHeight : 0) + 8
+
+        // Clicks on the pill or popup (outside their buttons) shouldn't count as clicking away.
+        MouseArea { anchors.fill: parent }
 
         HoverHandler {
             id: contentHover
