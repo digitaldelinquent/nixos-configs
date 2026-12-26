@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
@@ -24,58 +25,58 @@ PanelWindow {
     readonly property bool hasBattery: battery !== null && battery.ready && battery.isLaptopBattery
     readonly property int batteryPercent: hasBattery ? Math.round(battery.percentage <= 1 ? battery.percentage * 100 : battery.percentage) : 0
     readonly property bool charging: hasBattery && battery.state === UPowerDeviceState.Charging
+    readonly property bool pluggedIn: hasBattery && !UPower.onBattery
     readonly property color batteryColor: charging ? Theme.green
         : batteryPercent < 20 ? Theme.red
         : batteryPercent < 40 ? Theme.yellow : Theme.green
 
-    // Low battery: only at or below 15% while unplugged does the pill flash in with a red
-    // glow, then again every 5% lower. 0% is UPower's placeholder before it has real values.
+    // Unplugged at 15%, then at 10% and 5%, the pill comes up pulsing red for 30 seconds. A
+    // level is warned once, however the battery got there (waking from sleep at 8% warns for
+    // the 10% level). UPower reports a 0% placeholder and unsettled values for a few seconds
+    // after login, so warnings wait for them.
     readonly property int lowBatteryPercent: 15
-    readonly property bool batteryLow: hasBattery && UPower.onBattery && batteryPercent > 0 && batteryPercent <= lowBatteryPercent
-    property int lastWarnedPercent: 101
-    // UPower's values settle for a few seconds after login; warnings wait, then check once.
+    readonly property int lowBatteryStep: 5
+    readonly property int lowBatteryWarningSeconds: 30
     property bool batterySettled: false
+    readonly property bool batteryLow: batterySettled && hasBattery && UPower.onBattery && batteryPercent > 0 && batteryPercent <= lowBatteryPercent
+    // The 15%, 10% or 5% level the battery has reached; a level reached again isn't warned again.
+    readonly property int batteryLevel: lowBatteryPercent - lowBatteryStep * Math.floor((lowBatteryPercent - batteryPercent) / lowBatteryStep)
+    property int lastWarnedLevel: lowBatteryPercent + 1
+    property bool lowBatteryWarning: false
+    readonly property bool pillShown: revealed || lowBatteryWarning
 
-    onBatteryPercentChanged: checkLowBattery()
+    onBatteryLevelChanged: checkLowBattery()
     onBatteryLowChanged: {
-        if (!batteryLow)
-            lastWarnedPercent = 101;
+        if (!batteryLow) {
+            lastWarnedLevel = lowBatteryPercent + 1;
+            lowBatteryWarning = false;
+            lowBatteryTimer.stop();
+        }
         checkLowBattery();
+    }
+
+    function checkLowBattery() {
+        if (!batteryLow || batteryLevel >= lastWarnedLevel)
+            return;
+        lastWarnedLevel = batteryLevel;
+        lowBatteryWarning = true;
+        lowBatteryTimer.restart();
     }
 
     Timer {
         interval: 10000
         running: true
-        onTriggered: {
-            bar.batterySettled = true;
-            bar.checkLowBattery();
-        }
+        onTriggered: bar.batterySettled = true
     }
 
-    function checkLowBattery() {
-        if (!batterySettled || !batteryLow)
-            return;
-        if (lastWarnedPercent > lowBatteryPercent || batteryPercent <= lastWarnedPercent - 5) {
-            lastWarnedPercent = batteryPercent;
-            warnLowBattery();
-        }
-    }
-
-    function warnLowBattery() {
-        revealed = true;
-        lowBatteryGlow.restart();
-        lowBatteryHideTimer.restart();
+    Timer {
+        id: lowBatteryTimer
+        interval: bar.lowBatteryWarningSeconds * 1000
+        onTriggered: bar.lowBatteryWarning = false
     }
 
     function togglePopup(name) {
         openPopup = openPopup === name ? "" : name;
-    }
-
-    // A low battery warning goes away by itself unless the mouse is on the pill.
-    Timer {
-        id: lowBatteryHideTimer
-        interval: 5000
-        onTriggered: if (!contentHover.hovered && bar.openPopup === "") bar.hide()
     }
 
     function hide() {
@@ -99,8 +100,10 @@ PanelWindow {
     WlrLayershell.keyboardFocus: popupLoader.item?.wantsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     color: "transparent"
-    implicitWidth: hotCorner.width
-    implicitHeight: hotCorner.height
+    // Showing a low battery warning without being revealed, the window is just big enough for the
+    // pill, so the rest of the screen still gets its clicks.
+    implicitWidth: pillShown ? content.width : hotCorner.width
+    implicitHeight: pillShown ? content.height : hotCorner.height
 
     MouseArea {
         anchors.fill: parent
@@ -165,7 +168,7 @@ PanelWindow {
     // Holds the pill and popup, so hovering either one counts as staying on the bar.
     Item {
         id: content
-        visible: bar.revealed
+        visible: bar.pillShown
         anchors.top: parent.top
         anchors.right: parent.right
         width: Math.max(pill.implicitWidth, popupLoader.item?.implicitWidth ?? 0) + 16
@@ -188,14 +191,14 @@ PanelWindow {
             id: pill
             anchors.right: parent.right
             anchors.rightMargin: 8
-            y: bar.revealed ? 8 : -height - 8
+            y: bar.pillShown ? 8 : -height - 8
             Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             implicitWidth: pillRow.implicitWidth + 8
             implicitHeight: 32
             radius: 16
             // 0.9 opacity, the same as the Zellij terminal window
             color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.9)
-            border.color: bar.batteryLow ? Theme.red : Theme.surface0
+            border.color: bar.lowBatteryWarning ? Theme.red : Theme.surface0
             border.width: 1
 
             Rectangle {
@@ -207,13 +210,13 @@ PanelWindow {
                 color: "transparent"
                 border.color: Theme.red
                 border.width: 3
-                opacity: 0
+                visible: bar.lowBatteryWarning
 
-                SequentialAnimation {
-                    id: lowBatteryGlow
-                    loops: 3
-                    NumberAnimation { target: glowRing; property: "opacity"; to: 1; duration: 300 }
-                    NumberAnimation { target: glowRing; property: "opacity"; to: 0; duration: 500 }
+                SequentialAnimation on opacity {
+                    running: bar.lowBatteryWarning
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.15; duration: 700; easing.type: Easing.InOutSine }
                 }
             }
 
@@ -301,6 +304,7 @@ PanelWindow {
                             BatteryIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 percent: bar.batteryPercent
+                                pluggedIn: bar.pluggedIn
                                 fillColor: bar.batteryColor
                             }
 
@@ -318,7 +322,9 @@ PanelWindow {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            bar.expanded = !bar.expanded;
+                            // Shown only for a low battery, the first click expands it instead of collapsing.
+                            bar.expanded = bar.revealed ? !bar.expanded : true;
+                            bar.revealed = true;
                             bar.openPopup = "";
                         }
                     }
@@ -390,6 +396,7 @@ PanelWindow {
 
         property int percent
         property color fillColor
+        property bool pluggedIn
 
         implicitWidth: 22
         implicitHeight: 12
@@ -419,6 +426,26 @@ PanelWindow {
             height: 4
             radius: 1
             color: Theme.subtext
+        }
+
+        // A lightning bolt over the battery while plugged in; the dark outline keeps it
+        // readable on both the fill and the empty part.
+        Shape {
+            visible: batteryIcon.pluggedIn
+            x: 3.5
+            y: 0
+            width: 24
+            height: 24
+            preferredRendererType: Shape.CurveRenderer
+            transform: Scale { xScale: 0.5; yScale: 0.5 }
+
+            ShapePath {
+                fillColor: Theme.text
+                strokeColor: Theme.base
+                strokeWidth: 2
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M13 2L3 14h9l-1 8 10-12h-9l1-8z" }
+            }
         }
     }
 }
