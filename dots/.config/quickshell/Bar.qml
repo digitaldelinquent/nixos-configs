@@ -124,19 +124,17 @@ PanelWindow {
         }
     }
 
-    // Mod+i opens the pill already expanded and keeps it up until pressed again (or until
-    // the mouse passes over it and leaves).
+    // Mod+i opens the pill collapsed and keeps it up until pressed again (or until the mouse
+    // passes over it and leaves).
     Connections {
         target: BarShortcut
 
         function onToggleRequested() {
             hideTimer.stop();
-            if (bar.revealed) {
+            if (bar.revealed)
                 bar.hide();
-            } else {
-                bar.expanded = true;
+            else
                 bar.revealed = true;
-            }
         }
     }
 
