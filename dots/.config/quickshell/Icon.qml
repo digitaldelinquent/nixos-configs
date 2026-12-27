@@ -24,6 +24,8 @@ Item {
         pause: "M7 4h3v16h-3zM14 4h3v16h-3z",
         previous: "M19 20l-10 -8l10 -8zM5 19V5",
         next: "M5 4l10 8l-10 8zM19 5v14",
+        chevronLeft: "M15 18l-6 -6l6 -6",
+        chevronRight: "M9 18l6 -6l-6 -6",
         music: "M9 18V5l12 -2v13M9 18a3 3 0 1 1 -6 0a3 3 0 1 1 6 0M21 16a3 3 0 1 1 -6 0a3 3 0 1 1 6 0",
         sun:"M16 12a4 4 0 1 1 -8 0a4 4 0 1 1 8 0M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4 -1.4M17.7 6.3l1.4 -1.4",
         speaker:"M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",

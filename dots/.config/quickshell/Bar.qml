@@ -8,17 +8,15 @@ import Quickshell.Services.UPower
 import Quickshell.Wayland
 
 // A pill in a screen's top-right corner and the popup its icons open. Mod+i slides it in; it
-// hides once the mouse leaves with no popup open, or on a click anywhere else.
+// hides on Mod+i again, a click anywhere else, or (left collapsed) after 5 seconds.
 // It shows the time and battery; clicking those adds the date and the popup icons.
 PanelWindow {
     id: bar
 
     property bool revealed: false
     property bool expanded: false
-    // "", "wifi", "bluetooth", "volume", "brightness", "media" or "power"
+    // "", "calendar", "wifi", "bluetooth", "volume", "brightness", "media" or "power"
     property string openPopup: ""
-
-    onOpenPopupChanged: if (openPopup === "" && !contentHover.hovered) hideTimer.restart()
 
     readonly property var battery: UPower.displayDevice
     // Not until UPower is ready: at startup it briefly reports 0%, which would read as low.
@@ -80,7 +78,6 @@ PanelWindow {
     }
 
     function hide() {
-        hideTimer.stop();
         openPopup = "";
         revealed = false;
         expanded = false;
@@ -115,27 +112,28 @@ PanelWindow {
         onPressed: bar.hide()
     }
 
-    Timer {
-        id: hideTimer
-        interval: 600
-        onTriggered: {
-            bar.revealed = false;
-            bar.expanded = false;
-        }
-    }
-
-    // Mod+i opens the pill collapsed and keeps it up until pressed again (or until the mouse
-    // passes over it and leaves).
+    // Mod+i opens the pill collapsed; pressed again or a click elsewhere closes it.
     Connections {
         target: BarShortcut
 
         function onToggleRequested() {
-            hideTimer.stop();
             if (bar.revealed)
                 bar.hide();
             else
                 bar.revealed = true;
         }
+    }
+
+    // Left collapsed, a glance at the time: it goes away 5 seconds after opening, or once the
+    // mouse leaves it after that. Expanded or with a popup open, it stays.
+    readonly property bool idleCollapsed: revealed && !expanded && openPopup === ""
+
+    onRevealedChanged: if (revealed) collapsedGlanceTimer.restart()
+
+    Timer {
+        id: collapsedGlanceTimer
+        interval: 5000
+        onTriggered: if (bar.idleCollapsed && !contentHover.hovered) bar.hide()
     }
 
     SystemClock {
@@ -148,7 +146,7 @@ PanelWindow {
         objects: [Pipewire.defaultAudioSink]
     }
 
-    // Holds the pill and popup, so hovering either one counts as staying on the bar.
+    // Holds the pill and popup.
     Item {
         id: content
         visible: bar.pillShown
@@ -162,12 +160,7 @@ PanelWindow {
 
         HoverHandler {
             id: contentHover
-            onHoveredChanged: {
-                if (hovered)
-                    hideTimer.stop();
-                else if (bar.openPopup === "")
-                    hideTimer.restart();
-            }
+            onHoveredChanged: if (!hovered && bar.idleCollapsed && !collapsedGlanceTimer.running) bar.hide()
         }
 
         Rectangle {
@@ -178,6 +171,9 @@ PanelWindow {
             Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             implicitWidth: pillRow.implicitWidth + 8
             implicitHeight: 32
+            // Expanding grows the pill leftwards, uncovering the date and icons.
+            width: implicitWidth
+            Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             radius: 16
             // 0.9 opacity, the same as the Zellij terminal window
             color: Qt.rgba(Theme.base.r, Theme.base.g, Theme.base.b, 0.9)
@@ -203,112 +199,141 @@ PanelWindow {
                 }
             }
 
-            RowLayout {
-                id: pillRow
-                anchors.centerIn: parent
-                spacing: 0
+            // Clips the row while the width animates; the glow ring sits outside the pill, so
+            // the pill itself can't clip.
+            Item {
+                anchors.fill: parent
+                clip: true
 
-                Label {
-                    visible: bar.expanded
-                    leftPadding: 12
-                    rightPadding: 8
-                    text: Qt.formatDateTime(clock.date, "ddd, MMM d")
-                }
+                RowLayout {
+                    id: pillRow
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 0
 
-                Divider { visible: bar.expanded }
-
-                BarButton {
-                    visible: bar.expanded
-                    iconName: "wifi"
-                    active: bar.openPopup === "wifi"
-                    onClicked: bar.togglePopup("wifi")
-                }
-
-                BarButton {
-                    visible: bar.expanded && Bluetooth.defaultAdapter !== null
-                    iconName: "bluetooth"
-                    active: bar.openPopup === "bluetooth"
-                    onClicked: bar.togglePopup("bluetooth")
-                }
-
-                BarButton {
-                    visible: bar.expanded
-                    iconName: Pipewire.defaultAudioSink?.audio?.muted ? "speakerMuted" : "speaker"
-                    active: bar.openPopup === "volume"
-                    onClicked: bar.togglePopup("volume")
-                }
-
-                BarButton {
-                    visible: bar.expanded && Brightness.available
-                    iconName: "sun"
-                    active: bar.openPopup === "brightness"
-                    onClicked: bar.togglePopup("brightness")
-                }
-
-                BarButton {
-                    visible: bar.expanded && Media.activePlayer !== null
-                    iconName: Media.activePlayer?.isPlaying ? "pause" : "music"
-                    active: bar.openPopup === "media"
-                    onClicked: bar.togglePopup("media")
-                }
-
-                BarButton {
-                    visible: bar.expanded
-                    iconName: "power"
-                    active: bar.openPopup === "power"
-                    onClicked: bar.togglePopup("power")
-                }
-
-                Divider { visible: bar.expanded }
-
-                // Time and battery; clicking them shows or hides the date and icons.
-                Rectangle {
-                    implicitWidth: timeAndBattery.implicitWidth + 24
-                    implicitHeight: 26
-                    radius: 13
-                    color: toggleMouse.containsMouse ? Theme.surface0 : "transparent"
-
-                    Row {
-                        id: timeAndBattery
-                        anchors.centerIn: parent
-                        spacing: 10
+                    // The date opens the calendar, highlighted like the icons while it's open.
+                    Rectangle {
+                        id: dateButton
+                        readonly property bool active: bar.openPopup === "calendar"
+                        visible: bar.expanded
+                        Layout.leftMargin: 2
+                        implicitWidth: dateLabel.implicitWidth + 20
+                        implicitHeight: 26
+                        radius: 13
+                        color: active ? Theme.accent : dateMouse.containsMouse ? Theme.surface0 : "transparent"
 
                         Label {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Qt.formatDateTime(clock.date, "h:mm AP")
-                            font.weight: Font.DemiBold
+                            id: dateLabel
+                            anchors.centerIn: parent
+                            text: Qt.formatDateTime(clock.date, "ddd, MMM d")
+                            color: dateButton.active ? Theme.crust : Theme.text
                         }
 
-                        Row {
-                            visible: bar.hasBattery
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 5
-
-                            BatteryIcon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                percent: bar.batteryPercent
-                                pluggedIn: bar.pluggedIn
-                                fillColor: bar.batteryColor
-                            }
-
-                            Label {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: bar.batteryPercent + "%"
-                                color: bar.batteryColor
-                            }
+                        MouseArea {
+                            id: dateMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: bar.togglePopup("calendar")
                         }
                     }
 
-                    MouseArea {
-                        id: toggleMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            // Shown only for a low battery, the first click expands it instead of collapsing.
-                            bar.expanded = bar.revealed ? !bar.expanded : true;
-                            bar.revealed = true;
-                            bar.openPopup = "";
+                    Divider { visible: bar.expanded }
+
+                    BarButton {
+                        visible: bar.expanded
+                        iconName: "wifi"
+                        active: bar.openPopup === "wifi"
+                        onClicked: bar.togglePopup("wifi")
+                    }
+
+                    BarButton {
+                        visible: bar.expanded && Bluetooth.defaultAdapter !== null
+                        iconName: "bluetooth"
+                        active: bar.openPopup === "bluetooth"
+                        onClicked: bar.togglePopup("bluetooth")
+                    }
+
+                    BarButton {
+                        visible: bar.expanded
+                        iconName: Pipewire.defaultAudioSink?.audio?.muted ? "speakerMuted" : "speaker"
+                        active: bar.openPopup === "volume"
+                        onClicked: bar.togglePopup("volume")
+                    }
+
+                    BarButton {
+                        visible: bar.expanded && Brightness.available
+                        iconName: "sun"
+                        active: bar.openPopup === "brightness"
+                        onClicked: bar.togglePopup("brightness")
+                    }
+
+                    BarButton {
+                        visible: bar.expanded && Media.activePlayer !== null
+                        iconName: Media.activePlayer?.isPlaying ? "pause" : "music"
+                        active: bar.openPopup === "media"
+                        onClicked: bar.togglePopup("media")
+                    }
+
+                    BarButton {
+                        visible: bar.expanded
+                        iconName: "power"
+                        active: bar.openPopup === "power"
+                        onClicked: bar.togglePopup("power")
+                    }
+
+                    Divider { visible: bar.expanded }
+
+                    // Time and battery; clicking them shows or hides the date and icons.
+                    Rectangle {
+                        implicitWidth: timeAndBattery.implicitWidth + 24
+                        implicitHeight: 26
+                        radius: 13
+                        color: toggleMouse.containsMouse ? Theme.surface0 : "transparent"
+
+                        Row {
+                            id: timeAndBattery
+                            anchors.centerIn: parent
+                            spacing: 10
+
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Qt.formatDateTime(clock.date, "h:mm AP")
+                                font.weight: Font.DemiBold
+                            }
+
+                            Row {
+                                visible: bar.hasBattery
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 5
+
+                                BatteryIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    percent: bar.batteryPercent
+                                    pluggedIn: bar.pluggedIn
+                                    fillColor: bar.batteryColor
+                                }
+
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: bar.batteryPercent + "%"
+                                    color: bar.batteryColor
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: toggleMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                // Shown only for a low battery, the first click expands it instead of collapsing.
+                                bar.expanded = bar.revealed ? !bar.expanded : true;
+                                bar.revealed = true;
+                                bar.openPopup = "";
+                            }
                         }
                     }
                 }
@@ -322,15 +347,27 @@ PanelWindow {
             anchors.right: parent.right
             anchors.rightMargin: 8
             active: bar.openPopup !== ""
-            sourceComponent: bar.openPopup === "wifi" ? wifiPopup
+            sourceComponent: bar.openPopup === "calendar" ? calendarPopup
+                : bar.openPopup === "wifi" ? wifiPopup
                 : bar.openPopup === "bluetooth" ? bluetoothPopup
                 : bar.openPopup === "volume" ? volumePopup
                 : bar.openPopup === "brightness" ? brightnessPopup
                 : bar.openPopup === "media" ? mediaPopup
                 : bar.openPopup === "power" ? powerPopup : null
+
+            // Each popup, including one switched to from another, fades in sliding down.
+            onLoaded: popupIntro.restart()
+            transform: Translate { id: popupShift }
+
+            ParallelAnimation {
+                id: popupIntro
+                NumberAnimation { target: popupLoader; property: "opacity"; from: 0; to: 1; duration: 150; easing.type: Easing.OutCubic }
+                NumberAnimation { target: popupShift; property: "y"; from: -8; to: 0; duration: 180; easing.type: Easing.OutCubic }
+            }
         }
     }
 
+    Component { id: calendarPopup; CalendarPopup {} }
     Component { id: wifiPopup; WifiPopup {} }
     Component { id: bluetoothPopup; BluetoothPopup {} }
     Component { id: volumePopup; VolumePopup {} }
