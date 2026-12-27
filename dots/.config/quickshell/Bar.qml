@@ -7,8 +7,8 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Wayland
 
-// A pill in a screen's top-right hot corner and the popup its icons open. Clicking the corner
-// slides it in; it hides once the mouse leaves with no popup open, or on a click anywhere else.
+// A pill in a screen's top-right corner and the popup its icons open. Mod+i slides it in; it
+// hides once the mouse leaves with no popup open, or on a click anywhere else.
 // It shows the time and battery; clicking those adds the date and the popup icons.
 PanelWindow {
     id: bar
@@ -86,9 +86,10 @@ PanelWindow {
         expanded = false;
     }
 
-    // Hidden, the window is a pixel that takes no input (the click corner is HotCorner). Shown,
-    // it covers the whole screen so a click outside the pill can close it (a layer surface never
-    // sees clicks outside itself). It overlaps windows rather than reserving space either way.
+    // Hidden, the window is a pixel that takes no input, so it never pulls the pointer off a
+    // fullscreen game. Shown, it covers the whole screen so a click outside the pill can close it
+    // (a layer surface never sees clicks outside itself). It overlaps windows rather than
+    // reserving space either way.
     anchors.top: true
     anchors.right: true
     anchors.left: revealed
@@ -137,13 +138,6 @@ PanelWindow {
                 bar.revealed = true;
             }
         }
-    }
-
-    // Called by HotCorner on a click in the very corner. Click, not hover, so reaching for
-    // something in a window's top-right corner doesn't pop it open by accident.
-    function reveal() {
-        hideTimer.stop();
-        revealed = true;
     }
 
     SystemClock {
