@@ -86,9 +86,9 @@ PanelWindow {
         expanded = false;
     }
 
-    // Hidden, the window is just the click corner. Shown, it covers the whole screen so a
-    // click outside the pill can close it (a layer surface never sees clicks outside itself).
-    // It overlaps windows rather than reserving space either way.
+    // Hidden, the window is a pixel that takes no input (the click corner is HotCorner). Shown,
+    // it covers the whole screen so a click outside the pill can close it (a layer surface never
+    // sees clicks outside itself). It overlaps windows rather than reserving space either way.
     anchors.top: true
     anchors.right: true
     anchors.left: revealed
@@ -102,8 +102,11 @@ PanelWindow {
     color: "transparent"
     // Showing a low battery warning without being revealed, the window is just big enough for the
     // pill, so the rest of the screen still gets its clicks.
-    implicitWidth: pillShown ? content.width : hotCorner.width
-    implicitHeight: pillShown ? content.height : hotCorner.height
+    implicitWidth: pillShown ? content.width : 1
+    implicitHeight: pillShown ? content.height : 1
+    mask: pillShown ? null : noInput
+
+    Region { id: noInput }
 
     MouseArea {
         anchors.fill: parent
@@ -136,23 +139,11 @@ PanelWindow {
         }
     }
 
-    // A click in the very corner opens the pill. Click, not hover, so reaching for something
-    // in a window's top-right corner doesn't pop it open by accident.
-    Item {
-        id: hotCorner
-        anchors.top: parent.top
-        anchors.right: parent.right
-        width: 8
-        height: 8
-        z: 1
-
-        MouseArea {
-            anchors.fill: parent
-            onPressed: {
-                hideTimer.stop();
-                bar.revealed = true;
-            }
-        }
+    // Called by HotCorner on a click in the very corner. Click, not hover, so reaching for
+    // something in a window's top-right corner doesn't pop it open by accident.
+    function reveal() {
+        hideTimer.stop();
+        revealed = true;
     }
 
     SystemClock {

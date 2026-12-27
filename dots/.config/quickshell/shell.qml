@@ -5,9 +5,19 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
 
-        Bar {
+        Scope {
+            id: screenScope
             required property var modelData
-            screen: modelData
+
+            Bar {
+                id: bar
+                screen: screenScope.modelData
+            }
+
+            HotCorner {
+                screen: screenScope.modelData
+                onClicked: bar.reveal()
+            }
         }
     }
 
