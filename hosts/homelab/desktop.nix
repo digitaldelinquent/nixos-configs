@@ -13,8 +13,8 @@
     # this also turns on 32-bit graphics drivers and controller udev rules.
     programs.steam = {
         enable = true;
-        # Valve's game compositor, for a game launch option: it runs CS2 at a stretched 4:3
-        # resolution without changing the desktop's (see docs/HOMELAB.md).
+        # Valve's game compositor, for a game launch option: it runs a game at its own
+        # resolution, such as stretched 4:3, without changing the desktop's (see docs/HOMELAB.md).
         extraPackages = [ pkgs.gamescope ];
     };
 }

@@ -79,12 +79,14 @@ Syncthing's folders are set up in its web UI (`syncthing.` subdomain), not in th
 
 ## Gaming
 
-Stretched 4:3 in CS2 goes through gamescope (in Steam's environment via
-`hosts/homelab/desktop.nix`). Without it, CS2 at 1440x1080 on the 1920x1080
-desktop draws off-center and the cursor stops lining up. The game sees a
-1440x1080 display and gamescope stretches it to the monitor. (niri could switch
-the monitor to a custom 1440x1080 mode instead, but that changes the whole
-desktop and leaves the stretching to the monitor.) Launch options:
+Games that should run at a resolution other than the desktop's, such as
+stretched 4:3, go through gamescope (in Steam's environment via
+`hosts/homelab/desktop.nix`). Without it, a game set to 1440x1080 on the
+1920x1080 desktop can draw off-center with the cursor no longer lining up. The
+game sees a 1440x1080 display and gamescope stretches it to the monitor. (niri
+could switch the monitor to a custom 1440x1080 mode instead, but that changes
+the whole desktop and leaves the stretching to the monitor.) Launch options for
+stretched 4:3:
 
 ```
 gamescope -w 1440 -h 1080 -W 1920 -H 1080 -r 144 -S stretch -f --force-grab-cursor -- %command%
