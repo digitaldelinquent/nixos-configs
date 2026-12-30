@@ -20,6 +20,12 @@ input {
     }
 }
 
+// The homelab's monitor, matched by make, model and serial so it doesn't touch the laptop
+// screen. Its preferred mode is 60Hz, so niri needs telling to use 144Hz.
+output "Dell Inc. DELL SE2426H HWV3BG4" {
+    mode "1920x1080@143.847"
+}
+
 // Installed by home.pointerCursor in home/default.nix; niri passes it on to the apps it starts.
 cursor {
     xcursor-theme "catppuccin-macchiato-lavender-cursors"

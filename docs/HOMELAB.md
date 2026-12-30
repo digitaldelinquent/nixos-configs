@@ -77,6 +77,21 @@ Syncthing's folders are set up in its web UI (`syncthing.` subdomain), not in th
 - On the phone (Syncthing-Fork on Android, Möbius Sync on iOS) and the workstation,
   set the same folders to **Send Only**.
 
+## Gaming
+
+Stretched 4:3 in CS2 goes through gamescope (in Steam's environment via
+`hosts/homelab/desktop.nix`). niri has no custom modes, so without it CS2
+letterboxes 1440x1080 off-center and the cursor stops lining up. The game sees
+a 1440x1080 display and gamescope stretches it to the monitor. Launch options:
+
+```
+gamescope -w 1440 -h 1080 -W 1920 -H 1080 -r 144 -S stretch -f --force-grab-cursor -- %command%
+```
+
+`-r 144` matches the monitor's 144Hz mode set in the niri config.
+
+In game, set 4:3, 1440x1080 and fullscreen.
+
 ## Backups
 
 See [`RESTORE.md`](RESTORE.md) for what is and isn't backed up and how to
