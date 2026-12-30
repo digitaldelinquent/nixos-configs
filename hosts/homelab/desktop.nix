@@ -14,7 +14,7 @@
     programs.steam = {
         enable = true;
         # Valve's game compositor, for a game launch option: it runs CS2 at a stretched 4:3
-        # resolution that niri itself can't provide (see docs/HOMELAB.md).
+        # resolution without changing the desktop's (see docs/HOMELAB.md).
         extraPackages = [ pkgs.gamescope ];
     };
 }

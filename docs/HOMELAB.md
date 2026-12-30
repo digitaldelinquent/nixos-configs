@@ -80,9 +80,11 @@ Syncthing's folders are set up in its web UI (`syncthing.` subdomain), not in th
 ## Gaming
 
 Stretched 4:3 in CS2 goes through gamescope (in Steam's environment via
-`hosts/homelab/desktop.nix`). niri has no custom modes, so without it CS2
-letterboxes 1440x1080 off-center and the cursor stops lining up. The game sees
-a 1440x1080 display and gamescope stretches it to the monitor. Launch options:
+`hosts/homelab/desktop.nix`). Without it, CS2 at 1440x1080 on the 1920x1080
+desktop draws off-center and the cursor stops lining up. The game sees a
+1440x1080 display and gamescope stretches it to the monitor. (niri could switch
+the monitor to a custom 1440x1080 mode instead, but that changes the whole
+desktop and leaves the stretching to the monitor.) Launch options:
 
 ```
 gamescope -w 1440 -h 1080 -W 1920 -H 1080 -r 144 -S stretch -f --force-grab-cursor -- %command%
